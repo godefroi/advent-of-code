@@ -1,0 +1,26 @@
+<Project>
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<!-- Year projects (aoc-YYYY) -->
+	<PropertyGroup Condition="$(MSBuildProjectName.StartsWith('aoc-'))">
+		<AocYear>$(MSBuildProjectName.Substring(4))</AocYear>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>AdventOfCode.Year$(AocYear)</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup Condition="$(MSBuildProjectName.StartsWith('aoc-'))">
+		<ProjectReference Include="$(MSBuildThisFileDirectory)AdventTools\AdventTools.csproj" />
+		<!-- Private so TUnit doesn't flow into the runner (which references every year) and turn it into a test app. -->
+		<PackageReference Include="TUnit" PrivateAssets="all" />
+
+		<Using Include="AdventOfCode" />
+		<Using Include="AdventOfCode.Tools" Static="true" />
+		<Using Include="AdventOfCode.Year$(AocYear)" />
+	</ItemGroup>
+
+</Project>

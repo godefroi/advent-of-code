@@ -1,30 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-	<PropertyGroup>
-		<OutputType>Exe</OutputType>
-		<TargetFramework>net10.0</TargetFramework>
-		<RootNamespace>AdventOfCode.Year2020</RootNamespace>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<Nullable>enable</Nullable>
-		<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
-		<PlatformTarget>x64</PlatformTarget>
-	</PropertyGroup>
-
-	<PropertyGroup>
-		<DefaultItemExcludes>$(DefaultItemExcludes);day_*\**\*.*;aoc-tools\**\*.*</DefaultItemExcludes>
-	</PropertyGroup>
 
 	<ItemGroup>
-		<None Remove=".gitignore" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
-		<PackageReference Include="Microsoft.Z3" Version="4.12.2" />
-		<PackageReference Include="Combinatorics" Version="2.0.0" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<ProjectReference Include="..\AdventTools\AdventTools.csproj" />
+		<PackageReference Include="Microsoft.Z3" />
+		<PackageReference Include="Combinatorics" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -32,10 +10,6 @@
 		<Using Include="System.Reflection" />
 		<Using Include="System.Text" />
 		<Using Include="System.Text.RegularExpressions" />
-
-		<Using Include="AdventOfCode" />
-		<Using Include="AdventOfCode.Tools" Static="true" />
-
-		<Using Include="AdventOfCode.Year2020" />
 	</ItemGroup>
+
 </Project>
