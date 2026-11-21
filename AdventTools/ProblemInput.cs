@@ -35,13 +35,17 @@ public class ProblemInput(ProblemMetadata problem)
 
 	private static async Task DownloadInput(ProblemMetadata problem, string fileName)
 	{
-		if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AOC_SESSION"))) {
+		var session = Environment.GetEnvironmentVariable("AOC_SESSION");
+
+		if (string.IsNullOrWhiteSpace(session)) {
 			throw new InvalidOperationException("Set the AOC_SESSION environment variable.");
+		} else if (session.StartsWith("session=", StringComparison.InvariantCultureIgnoreCase)) {
+			session = session["session=".Length..];
 		}
 
 		var cc = new CookieContainer();
 
-		cc.Add(new Cookie("session", Environment.GetEnvironmentVariable("AOC_SESSION"), "/", "adventofcode.com"));
+		cc.Add(new Cookie("session", session, "/", "adventofcode.com"));
 
 		using var handler = new HttpClientHandler() { CookieContainer = cc };
 		using var hc      = new HttpClient(handler);
