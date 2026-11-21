@@ -4,7 +4,7 @@ namespace AdventOfCode;
 
 public class OCR
 {
-	private delegate char GetPixelDelegate<TText>(TText text, int row, int column);
+	internal delegate char GetPixelDelegate<TText>(TText text, int row, int column);
 
 	private static ReadOnlyDictionary<int, char> _characters = new(ComputeAlphabetHashes());
 
@@ -42,7 +42,7 @@ public class OCR
 		return chars[..curChar].ToString();
 	}
 
-	private static int ComputeCharacterHash<T>(T text, int charWidth, int charHeight, int charStartCol, GetPixelDelegate<T> getPixel)
+	internal static int ComputeCharacterHash<T>(T text, int charWidth, int charHeight, int charStartCol, GetPixelDelegate<T> getPixel)
 	{
 		var hashCode = new HashCode();
 		#if OCRDEBUG
@@ -124,7 +124,7 @@ public class OCR
 		}
 	}
 
-	private static IEnumerable<(int Offset, int Length)> FindCharacters<TText>(TText text, int charHeight, int colCount, GetPixelDelegate<TText> getPixel)
+	internal static IEnumerable<(int Offset, int Length)> FindCharacters<TText>(TText text, int charHeight, int colCount, GetPixelDelegate<TText> getPixel)
 	{
 		var curCol    = 0;
 		var charStart = 0;
@@ -176,140 +176,4 @@ public class OCR
 	internal static char GetPixel(string[] text, int row, int column) => row < text.Length && column < text[row].Length ? text[row][column] : char.MinValue;
 
 	internal static char GetPixel(char[,] text, int row, int column) => column < text.GetLength(0) && row < text.GetLength(1) ? text[column, row] : char.MinValue;
-
-	public class OCRTests
-	{
-		[Test]
-		public async Task CharacterEnumerationWorksOnArrays()
-		{
-			var inputStr = new string[] {
-				" ##  #  # ###  ###  ###   ##  #  # ####",
-				"#  # #  # #  # #  # #  # #  # #  #    #",
-				"#  # #### #  # #  # #  # #  # #  #   # ",
-				"#### #  # ###  ###  ###  #### #  #  #  ",
-				"#  # #  # #    # #  #    #  # #  # #   ",
-				"#  # #  # #    #  # #    #  #  ##  ####"};
-
-			var inputArr = new char[39, 6];
-
-			for (var i = 0; i < inputStr.Length; i++) {
-				for (var j = 0; j < inputStr[i].Length; j++) {
-					inputArr[j, i] = inputStr[i][j];
-				}
-			}
-
-			await Assert.That(FindCharacters(inputArr, 6, inputArr.GetLength(0), GetPixel)).IsEquivalentTo([
-				(00, 4),
-				(05, 4),
-				(10, 4),
-				(15, 4),
-				(20, 4),
-				(25, 4),
-				(30, 4),
-				(35, 4),
-			]);
-		}
-
-		[Test]
-		public async Task CharacterEnumerationWorksOnStrings()
-		{
-			var inputStr = new string[] {
-				" ##  #  # ###  ###  ###   ##  #  # ####",
-				"#  # #  # #  # #  # #  # #  # #  #    #",
-				"#  # #### #  # #  # #  # #  # #  #   # ",
-				"#### #  # ###  ###  ###  #### #  #  #  ",
-				"#  # #  # #    # #  #    #  # #  # #   ",
-				"#  # #  # #    #  # #    #  #  ##  ####"};
-
-			await Assert.That(FindCharacters(inputStr, 6, inputStr[0].Length, GetPixel)).IsEquivalentTo([
-				(00, 4),
-				(05, 4),
-				(10, 4),
-				(15, 4),
-				(20, 4),
-				(25, 4),
-				(30, 4),
-				(35, 4),
-			]);
-		}
-
-		[Test]
-		public async Task HashingWorksCorrectlyWithoutTrailingSpaces()
-		{
-			var z1 = new[] {
-				"####",
-				"   #",
-				"  #",
-				" #",
-				"#",
-				"####"};
-			var z2 = new[] {
-				"####",
-				"   #",
-				"  # ",
-				" #  ",
-				"#   ",
-				"####"};
-
-			await Assert.That(ComputeCharacterHash(z2, 4, 6, 0, GetPixel)).IsEqualTo(ComputeCharacterHash(z1, 4, 6, 0, GetPixel));
-		}
-
-		[Test]
-		public async Task HashingStringsAndArraysProducesSameResults()
-		{
-			var inputStr = new string[] {
-				" ##  #  # ###  ###  ###   ##  #  # ####",
-				"#  # #  # #  # #  # #  # #  # #  #    #",
-				"#  # #### #  # #  # #  # #  # #  #   # ",
-				"#### #  # ###  ###  ###  #### #  #  #  ",
-				"#  # #  # #    # #  #    #  # #  # #   ",
-				"#  # #  # #    #  # #    #  #  ##  ####"};
-
-			var inputArr = new char[39, 6];
-
-			for (var i = 0; i < inputStr.Length; i++) {
-				for (var j = 0; j < inputStr[i].Length; j++) {
-					inputArr[j, i] = inputStr[i][j];
-				}
-			}
-
-			await Assert.That(ComputeCharacterHash(inputArr, 4, 6, 0, GetPixel)).IsEqualTo(ComputeCharacterHash(inputStr, 4, 6, 00, GetPixel));
-		}
-
-		[Test]
-		public async Task RecognizingStringsWorksCorrectly()
-		{
-			var inputStr = new string[] {
-				" ##  #  # ###  ###  ###   ##  #  # ####",
-				"#  # #  # #  # #  # #  # #  # #  #    #",
-				"#  # #### #  # #  # #  # #  # #  #   # ",
-				"#### #  # ###  ###  ###  #### #  #  #  ",
-				"#  # #  # #    # #  #    #  # #  # #   ",
-				"#  # #  # #    #  # #    #  #  ##  ####"};
-
-			await Assert.That(Recognize(inputStr)).IsEqualTo("AHPRPAUZ");
-		}
-
-		[Test]
-		public async Task RecognizingArraysWorksCorrectly()
-		{
-			var inputStr = new string[] {
-				" ##  #  # ###  ###  ###   ##  #  # ####",
-				"#  # #  # #  # #  # #  # #  # #  #    #",
-				"#  # #### #  # #  # #  # #  # #  #   # ",
-				"#### #  # ###  ###  ###  #### #  #  #  ",
-				"#  # #  # #    # #  #    #  # #  # #   ",
-				"#  # #  # #    #  # #    #  #  ##  ####"};
-
-			var inputChar = new char[39, 6];
-
-			for (var i = 0; i < inputStr.Length; i++) {
-				for (var j = 0; j < inputStr[i].Length; j++) {
-					inputChar[j, i] = inputStr[i][j];
-				}
-			}
-
-			await Assert.That(Recognize(inputChar)).IsEqualTo("AHPRPAUZ");
-		}
-	}
 }

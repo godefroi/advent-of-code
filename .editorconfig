@@ -1,0 +1,7 @@
+root = true
+
+[*.{cs,csproj,props,slnx,json}]
+end_of_line = crlf
+
+[*.{cs,csproj,props}]
+indent_style = tab

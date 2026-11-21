@@ -6,8 +6,10 @@
 
 	<ItemGroup>
 		<PackageReference Include="BenchmarkDotNet" />
-		<!-- Private so TUnit doesn't flow into the runner and turn it into a test app; year projects reference it themselves. -->
-		<PackageReference Include="TUnit" PrivateAssets="all" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="AdventTools.Tests" />
 	</ItemGroup>
 
 	<ItemGroup>
