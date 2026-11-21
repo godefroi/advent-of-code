@@ -67,8 +67,8 @@ public static class Problems
 		// if year is default and day is explicit, then we specified an exact day (in the default year)
 		// if year is default and day is default, then we specified an exact day (default day in default year)
 
-		var (year, yearLevel) = GetValue<int?>(yearResult, int.TryParse(Environment.GetEnvironmentVariable("AOC_YEAR"), out var yResult) ? yResult : null);
-		var (day,  dayLevel)  = GetValue<int?>(dayResult,  int.TryParse(Environment.GetEnvironmentVariable("AOC_DAY"), out var dResult) ? dResult : null);
+		var (year, yearLevel) = GetValue<int?>(yearResult, Options.EnvYear);
+		var (day,  dayLevel)  = GetValue<int?>(dayResult,  Options.EnvDay);
 		var (all,  allLevel)  = GetValue(allResult,  default(bool?));
 
 		// if day and all were all specified on the command line, that's an error

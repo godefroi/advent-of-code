@@ -4,8 +4,8 @@ namespace AdventOfCode.Commands;
 
 public static class Options
 {
-	private readonly static int? _envVarYear = int.TryParse(Environment.GetEnvironmentVariable("AOC_YEAR"), out var result) ? result : null;
-	private readonly static int? _envVarDay = int.TryParse(Environment.GetEnvironmentVariable("AOC_DAY"), out var result) ? result : null;
+	public readonly static int? EnvYear = int.TryParse(Environment.GetEnvironmentVariable("AOC_YEAR"), out var result) ? result : null;
+	public readonly static int? EnvDay  = int.TryParse(Environment.GetEnvironmentVariable("AOC_DAY"), out var result) ? result : null;
 	private readonly static string? _envVarInput = Environment.GetEnvironmentVariable("AOC_INPUTFILE");
 
 	public static Option<bool> All { get; } = new("--all") {
@@ -30,11 +30,11 @@ public static class Options
 
 	public static Option<int> Year { get; } = new("--year") {
 		Description = "Year on which to operate (env AOC_YEAR)",
-		DefaultValueFactory = pr => _envVarYear ?? Problems.CurrentProblem.Year,
+		DefaultValueFactory = pr => EnvYear ?? Problems.CurrentProblem.Year,
 	};
 
 	public static Option<int> Day { get; } = new("--day") {
 		Description = "Day on which to operate (env AOC_DAY)",
-		DefaultValueFactory = pr => _envVarDay ?? Problems.CurrentProblem.Day,
+		DefaultValueFactory = pr => EnvDay ?? Problems.CurrentProblem.Day,
 	};
 }

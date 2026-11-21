@@ -17,67 +17,20 @@ public static class Test
 		return command;
 	}
 
+	/// <summary>
+	/// Runs the selected problems' tests in-process by invoking a year assembly's Microsoft.Testing.Platform
+	/// entry point with a tree-node filter. TUnit discovers tests in every loaded assembly, so one run covers
+	/// problems from several years; the filter limits it to the selected days' namespaces.
+	/// </summary>
 	private static async Task<int> Execute(ParseResult parseResult)
 	{
-		throw new NotImplementedException();
-		// var all  = parseResult.GetValue(Options.All);
-		// var year = parseResult.GetValue(Options.Year);
-		// var day  = parseResult.GetValue(Options.Day);
+		var problems = Problems.GetProblems(parseResult);
+		var filter   = $"/*/({string.Join('|', problems.Select(p => p.Problem.Namespace))})/*/*";
 
-		// if (all) {
-		// 	throw new NotImplementedException("Running tests for all is not yet implemented.");
-		// }
+		// Assembly.EntryPoint is the compiler's synchronous <Main> wrapper; call the async Main it wraps.
+		var main = problems[0].Problem.Assembly.EntryPoint?.DeclaringType?.GetMethod("Main")
+			?? throw new InvalidOperationException($"No test entry point found in {problems[0].Problem.Assembly.GetName().Name}.");
 
-		// if (!Problems.GetProblems(year).TryGetValue(day, out var problem)) {
-		// 	Console.Error.WriteLine("The specified problem doesn't seem to exist.");
-		// 	return 1;
-		// }
-
-		// if (string.IsNullOrWhiteSpace(problem.Problem.FullName)) {
-		// 	Console.Error.WriteLine($"No type name available for specified problem.");
-		// 	return 2;
-		// }
-
-		// await using var runner = Xunit.Runners.AssemblyRunner.WithoutAppDomain(problem.Problem.Assembly.Location);
-
-		// var tcs = new TaskCompletionSource();
-
-		// runner.OnDiagnosticMessage += e => {
-		// 	Console.WriteLine($"XUNIT: {e.Message}");
-		// };
-
-		// runner.OnTestStarting += e => {
-		// 	Console.WriteLine($"Running {e.TestDisplayName}");
-		// };
-
-		// runner.OnTestFailed += e => {
-		// 	Console.WriteLine($"Test FAILED: {e.TestDisplayName}");
-		// };
-
-		// runner.OnTestPassed += e => {
-		// 	Console.WriteLine($"Test passed: {e.TestDisplayName}");
-		// };
-
-		// runner.OnExecutionComplete += e => {
-		// 	//Console.WriteLine($"Execution complete: {e.TotalTests}.");
-		// 	tcs.SetResult();
-		// };
-
-		// // runner.OnDiscoveryComplete += e => {
-		// // 	Console.WriteLine($"Running {e.TestCasesToRun} of {e.TestCasesDiscovered} tests.");
-		// // };
-
-		// runner.Start(new Xunit.Runners.AssemblyRunnerStartOptions() {
-		// 	TypesToRun = [problem.Problem.FullName],
-		// 	DiagnosticMessages = true,
-		// });
-
-		// await tcs.Task;
-
-		// while (runner.Status != Xunit.Runners.AssemblyRunnerStatus.Idle) {
-		// 	await Task.Delay(50);
-		// }
-
-		// return 0;
+		return await (Task<int>)main.Invoke(null, [new[] { "--treenode-filter", filter }])!;
 	}
 }

@@ -24,12 +24,10 @@ public static class Benchmarks
 
 	private static void Execute(ParseResult parseResult)
 	{
-		var year    = parseResult.GetValue(Options.Year);
-		var day     = parseResult.GetValue(Options.Day);
-		var problem = Problems.GetProblems(year)[day];
+		var benchmarks = Problems.GetProblems(parseResult).Select(p => p.Benchmarks).OfType<Type>().ToArray();
 
-		if (problem.Benchmarks == null) {
-			Console.Error.WriteLine($"No benchmarks defined for problem {problem.Year}/{problem.Day:00}");
+		if (benchmarks.Length == 0) {
+			Console.Error.WriteLine("No benchmarks defined for the selected problem(s)");
 			return;
 		}
 
@@ -60,7 +58,7 @@ public static class Benchmarks
 		config.AddJob(job);
 
 		BenchmarkSwitcher
-			.FromTypes([problem.Benchmarks])
+			.FromTypes(benchmarks)
 			.RunAllJoined(config);
 	}
 
