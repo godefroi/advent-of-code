@@ -1,5 +1,4 @@
 using System.CommandLine;
-using System.Diagnostics;
 
 namespace AdventOfCode.Commands;
 
@@ -25,11 +24,11 @@ public static class Time
 		var warmups    = parseResult.GetValue(Options.Warmups);
 		var executions = parseResult.GetValue(Options.Executions);
 		var console    = Console.Out;
-		var sw         = new Stopwatch();
 
 		foreach (var problem in Problems.GetProblems(parseResult)) {
 			var input  = new ProblemInput(problem);
-			var output = default(object);
+			var output = default(object?);
+			TimeSpan elapsed;
 
 			// timing is always against the real input
 			await input.LoadInput("input.txt");
@@ -37,25 +36,13 @@ public static class Time
 			try {
 				Console.SetOut(TextWriter.Null);
 
-				// run the warmups
-				for (var i = 0; i < warmups; i++) {
-					output = problem.Main(input);
-				}
-
-				sw.Restart();
-
-				// run the executions
-				for (var i = 0; i < executions; i++) {
-					problem.Main(input);
-				}
-
-				sw.Stop();
+				(elapsed, output) = problem.Time(input, warmups, executions);
 			} finally {
 				Console.SetOut(console);
 			}
 
 			Console.WriteLine($"{problem.Year}/{problem.Day:00} output: {output}");
-			Console.WriteLine($"{problem.Year}/{problem.Day:00} avg: {sw.Elapsed.TotalMilliseconds / executions:F3}ms");
+			Console.WriteLine($"{problem.Year}/{problem.Day:00} avg: {elapsed.TotalMilliseconds / executions:F3}ms");
 		}
 	}
 }

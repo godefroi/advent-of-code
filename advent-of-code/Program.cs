@@ -31,7 +31,7 @@ public static class Program
 
 				await input.LoadInput(inputName);
 
-				Console.WriteLine(problem.Main(input));
+				Console.WriteLine(problem.Execute(input));
 				Console.WriteLine();
 			}
 		});

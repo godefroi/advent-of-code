@@ -29,7 +29,7 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 		CharArray,
 	}
 
-	private record struct ExecuteModel(string ContainingType, InputType InputType, string ReturnType, int Year, int Day, string Path);
+	private record struct ExecuteModel(string ContainingType, InputType InputType, int Year, int Day, string Path);
 	private record struct ItemData(string Path, TextSpan NodeSpan, LinePositionSpan LineSpan, DiagnosticDescriptor? ErrorDesc, EquatableArray<string>? ErrorParams, ExecuteModel? ExecuteModel);
 
 	public void Initialize(IncrementalGeneratorInitializationContext context)
@@ -182,7 +182,6 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 		var model = new ExecuteModel(
 			ContainingType: symbol.ContainingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
 			InputType: input,
-			ReturnType: "... maybe we don't need this",
 			Year: year,
 			Day: day,
 			Path: Path.GetDirectoryName(location.SourceTree!.FilePath)
@@ -235,15 +234,15 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 				_ => throw new Exception("Unreachable input type"),
 			};
 
-			//sw.WriteLine($"\t\t\t// {m}");
 			sw.WriteLine($"\t\t{{");
-			sw.WriteLine($"\t\t\t{m.Day.ToString(CultureInfo.InvariantCulture)}, new global::AdventOfCode.ProblemMetadata {{");
-			sw.WriteLine($"\t\t\t\tYear    = {m.Year.ToString(CultureInfo.InvariantCulture)},");
-			sw.WriteLine($"\t\t\t\tDay     = {m.Day.ToString(CultureInfo.InvariantCulture)},");
-			sw.WriteLine($"\t\t\t\tMain    = {main},");
-			sw.WriteLine($"\t\t\t\tPath    = {SymbolDisplay.FormatLiteral(m.Path, true)},");
-			sw.WriteLine($"\t\t\t\tProblem = typeof({m.ContainingType})");
-			sw.WriteLine($"\t\t\t}}");
+			sw.WriteLine($"\t\t\t{m.Day.ToString(CultureInfo.InvariantCulture)}, global::AdventOfCode.ProblemMetadata.Create(");
+			sw.WriteLine($"\t\t\t\tyear        : {m.Year.ToString(CultureInfo.InvariantCulture)},");
+			sw.WriteLine($"\t\t\t\tday         : {m.Day.ToString(CultureInfo.InvariantCulture)},");
+			sw.WriteLine($"\t\t\t\tpath        : {SymbolDisplay.FormatLiteral(m.Path, true)},");
+			sw.WriteLine($"\t\t\t\tproblemType : typeof({m.ContainingType}),");
+			sw.WriteLine($"\t\t\t\tbenchmarks  : null,");
+			sw.WriteLine($"\t\t\t\tmain        : {main}");
+			sw.WriteLine($"\t\t\t)");
 			sw.WriteLine($"\t\t}},");
 		}
 
