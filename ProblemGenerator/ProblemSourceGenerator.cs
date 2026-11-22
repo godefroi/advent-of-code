@@ -29,8 +29,13 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 		CharArray,
 	}
 
+	private record struct LocationModel(string Path, TextSpan NodeSpan, LinePositionSpan LineSpan)
+	{
+		public Location CreateLocation() => Location.Create(Path, NodeSpan, LineSpan);
+	}
+	private record struct DiagnosticModel(LocationModel Location, DiagnosticDescriptor ErrorDesc, EquatableArray<string> ErrorParams);
 	private record struct ExecuteModel(string ContainingType, InputType InputType, string? BenchmarksType, int Year, int Day, string Path);
-	private record struct ItemData(string Path, TextSpan NodeSpan, LinePositionSpan LineSpan, DiagnosticDescriptor? ErrorDesc, EquatableArray<string>? ErrorParams, ExecuteModel? ExecuteModel);
+	private record struct ItemData(LocationModel Location, ExecuteModel? ExecuteModel, EquatableArray<DiagnosticModel> Diagnostics);
 
 	public void Initialize(IncrementalGeneratorInitializationContext context)
 	{
@@ -42,7 +47,7 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 		var validItems = executeMethodProvider.Where(item => item.ExecuteModel != null);
 
 		// report any per-item diagnostics
-		context.RegisterSourceOutput(executeMethodProvider.Where(item => item.ErrorDesc != null), ReportItemDiagnostic);
+		context.RegisterSourceOutput(executeMethodProvider.SelectMany((item, ct) => item.Diagnostics), ReportItemDiagnostic);
 
 		// check the valid items for duplicates and report them (or whatever other diagnostics we'd get from the whole group together)
 		context.RegisterSourceOutput(validItems.Collect(), ReportGroupedDiagnostics);
@@ -56,10 +61,6 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 
 		// TODO: add a separate pipeline to produce a diagnostic if a Problems class already exists?
 	}
-
-	private bool IsProblemsClass(SyntaxNode syntaxNode, CancellationToken cancellationToken = default) =>
-		syntaxNode is ClassDeclarationSyntax classDeclaration
-		&& classDeclaration.Identifier.ValueText.Equals("Problems");
 
 	private bool IsExecuteMethod(SyntaxNode syntaxNode, CancellationToken cancellationToken = default)
 	{
@@ -91,57 +92,63 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 		var node = (MethodDeclarationSyntax)context.Node;
 		var symbol = context.SemanticModel.GetDeclaredSymbol(node, cancellationToken);
 		var location = node.Identifier.GetLocation();
+		var nodeLocation = new LocationModel(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span);
+		var input = InputType.Invalid;
+		var day = 0;
+		var year = 0;
 
 		// grab the symbol
 		if (symbol == null) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _cannotFindSymbol, null, null);
+			return new(nodeLocation, null, new EquatableArray<DiagnosticModel>(new[] { new DiagnosticModel(nodeLocation, _cannotFindSymbol, EquatableArray<string>.Empty) }));
 		}
+
+		var diagnostics = new List<DiagnosticModel>();
 
 		// must be static
 		if (!symbol.IsStatic) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _mustBeStatic, null, null);
+			diagnostics.Add(new(nodeLocation, _mustBeStatic, EquatableArray<string>.Empty));
 		}
 
 		// method must be public
 		if (symbol.DeclaredAccessibility != Accessibility.Public) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _mustBePublic, null, null);
+			diagnostics.Add(new(nodeLocation, _mustBePublic, EquatableArray<string>.Empty));
 		}
 
 		// method cannot be generic
 		if (symbol.IsGenericMethod) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _cannotBeGeneric, null, null);
+			diagnostics.Add(new(nodeLocation, _cannotBeGeneric, EquatableArray<string>.Empty));
 		}
 
 		// class must be public
 		if (symbol.ContainingType.DeclaredAccessibility != Accessibility.Public) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _mustBeInPublicClass, null, null);
+			diagnostics.Add(new(nodeLocation, _mustBeInPublicClass, EquatableArray<string>.Empty));
 		}
 
 		// check the parameter count
 		if (symbol.Parameters.Length != 1) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongParameterCount, null, null);
-		}
+			diagnostics.Add(new(nodeLocation, _wrongParameterCount, EquatableArray<string>.Empty));
+		} else {
+			// check the refkind of the input parameter
+			if (symbol.Parameters[0].RefKind != RefKind.None) {
+				diagnostics.Add(new(nodeLocation, _wrongParameterType, EquatableArray<string>.Empty));
+			} else {
+				// check the input type
+				input = symbol.Parameters[0].Type switch {
+					{ SpecialType: SpecialType.System_String } => InputType.SingleString,
+					IArrayTypeSymbol { ElementType.SpecialType: SpecialType.System_String } => InputType.StringArray,
+					IArrayTypeSymbol { ElementType.SpecialType: SpecialType.System_Char } => InputType.CharArray,
+					_ => InputType.Invalid,
+				};
 
-		// check the refkind of the input parameter
-		if (symbol.Parameters[0].RefKind != RefKind.None) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongParameterType, null, null);
-		}
-
-		// check the input type
-		var input = symbol.Parameters[0].Type switch {
-			{ SpecialType: SpecialType.System_String } => InputType.SingleString,
-			IArrayTypeSymbol { ElementType.SpecialType: SpecialType.System_String } => InputType.StringArray,
-			IArrayTypeSymbol { ElementType.SpecialType: SpecialType.System_Char } => InputType.CharArray,
-			_ => InputType.Invalid,
-		};
-
-		if (input == InputType.Invalid) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongParameterType, null, null);
+				if (input == InputType.Invalid) {
+					diagnostics.Add(new(nodeLocation, _wrongParameterType, EquatableArray<string>.Empty));
+				}
+			}
 		}
 
 		// can't return void or a ref-like return (i.e. ref struct)
 		if (symbol.ReturnsVoid || symbol.ReturnType.IsRefLikeType || symbol.ReturnsByRef || symbol.ReturnsByRefReadonly) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongReturnType, null, null);
+			diagnostics.Add(new(nodeLocation, _wrongReturnType, EquatableArray<string>.Empty));
 		}
 
 		var taskType       = context.SemanticModel.Compilation.GetTypeByMetadataName("System.Threading.Tasks.Task");
@@ -152,31 +159,36 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 		// can't return Task (or we'd need to handle it specially in Main())
 		if (SymbolEqualityComparer.Default.Equals(symbol.ReturnType, taskType)) {
 			// It is a System.Threading.Tasks.Task
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongReturnType, null, null);
+			diagnostics.Add(new(nodeLocation, _wrongReturnType, EquatableArray<string>.Empty));
 		} else if (SymbolEqualityComparer.Default.Equals(symbol.ReturnType, valueTaskType)) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongReturnType, null, null);
+			diagnostics.Add(new(nodeLocation, _wrongReturnType, EquatableArray<string>.Empty));
 		} else if (symbol.ReturnType is INamedTypeSymbol namedType && namedType.IsGenericType) {
 			if (SymbolEqualityComparer.Default.Equals(namedType.ConstructedFrom, taskTType)) {
 				// It is a System.Threading.Tasks.Task<T>
-				return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongReturnType, null, null);
+				diagnostics.Add(new(nodeLocation, _wrongReturnType, EquatableArray<string>.Empty));
 			} else if (SymbolEqualityComparer.Default.Equals(namedType.ConstructedFrom, valueTaskTType)) {
-				return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongReturnType, null, null);
+				diagnostics.Add(new(nodeLocation, _wrongReturnType, EquatableArray<string>.Empty));
 			}
 		}
 
-		// $"name: {symbol.Name} type: {symbol.GetType().FullName}"
 		// the problem class will be AdventOfCode.YearNNNN.DayNN.Problem
 		// so the day comes from symbol.ContainingNamespace.Name
 		// the year comes from symbol.ContainingNamespace.ContainingNamespace.Name
-		var dayNs = symbol.ContainingNamespace.Name;
-		var yearNs = symbol.ContainingNamespace.ContainingNamespace.Name;
+		if (symbol.ContainingNamespace?.ContainingNamespace == null) {
+			diagnostics.Add(new(nodeLocation, _wrongNamespaceFormat, EquatableArray<string>.Empty));
+		} else {
+			var dayNs = symbol.ContainingNamespace.Name;
+			var yearNs = symbol.ContainingNamespace.ContainingNamespace.Name;
 
-		if (!dayNs.StartsWith("Day", StringComparison.OrdinalIgnoreCase) || !int.TryParse(dayNs.Substring(3), NumberStyles.Integer, CultureInfo.InvariantCulture, out var day)) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongNamespaceFormat, null, null);
+			if (!dayNs.StartsWith("Day", StringComparison.OrdinalIgnoreCase) || !int.TryParse(dayNs.Substring(3), NumberStyles.Integer, CultureInfo.InvariantCulture, out day)) {
+				diagnostics.Add(new(nodeLocation, _wrongNamespaceFormat, EquatableArray<string>.Empty));
+			} else if (!yearNs.StartsWith("Year", StringComparison.OrdinalIgnoreCase) || !int.TryParse(yearNs.Substring(4), NumberStyles.Integer, CultureInfo.InvariantCulture, out year)) {
+				diagnostics.Add(new(nodeLocation, _wrongNamespaceFormat, EquatableArray<string>.Empty));
+			}
 		}
 
-		if (!yearNs.StartsWith("Year", StringComparison.OrdinalIgnoreCase) || !int.TryParse(yearNs.Substring(4), NumberStyles.Integer, CultureInfo.InvariantCulture, out var year)) {
-			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongNamespaceFormat, null, null);
+		if (diagnostics.Count > 0) {
+			return new(nodeLocation, null, new(diagnostics.ToArray()));
 		}
 
 		var benchmarks = symbol.ContainingType.GetTypeMembers().FirstOrDefault(s => s.Name.EndsWith("Benchmarks", StringComparison.OrdinalIgnoreCase));
@@ -190,12 +202,12 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 			Path: Path.GetDirectoryName(location.SourceTree!.FilePath)
 		);
 
-		return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, null, null, model);
+		return new(nodeLocation, model, EquatableArray<DiagnosticModel>.Empty);
 	}
 
-	private void ReportItemDiagnostic(SourceProductionContext context, ItemData item)
+	private void ReportItemDiagnostic(SourceProductionContext context, DiagnosticModel item)
 	{
-		context.ReportDiagnostic(Diagnostic.Create(item.ErrorDesc!, Location.Create(item.Path, item.NodeSpan, item.LineSpan), item.ErrorParams != null ? item.ErrorParams.Value.Cast<object>().ToArray() : null));
+		context.ReportDiagnostic(Diagnostic.Create(item.ErrorDesc, item.Location.CreateLocation(), item.ErrorParams.Cast<object>().ToArray()));
 	}
 
 	private void ReportGroupedDiagnostics(SourceProductionContext context, ImmutableArray<ItemData> items)
@@ -205,7 +217,7 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 			.Where(g => g.Count() > 1);
 
 		foreach (var group in duplicates) {
-			var locations = group.Select(item => Location.Create(item.Path, item.NodeSpan, item.LineSpan)).ToList();
+			var locations = group.Select(item => item.Location.CreateLocation()).ToList();
 			context.ReportDiagnostic(Diagnostic.Create(_duplicateExecuteMethod, locations.First(), locations.Skip(1), group.Key.Year, group.Key.Day));
 		}
 	}
