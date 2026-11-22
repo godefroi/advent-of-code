@@ -1,18 +1,15 @@
 <Project>
-
-	<PropertyGroup>
-		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-	</PropertyGroup>
-
-	<ItemGroup>
-		<PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
-		<PackageVersion Include="Combinatorics" Version="2.0.0" />
-		<PackageVersion Include="CommunityToolkit.HighPerformance" Version="8.4.0" />
-		<PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" />
-		<PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
-		<PackageVersion Include="Microsoft.Z3" Version="4.12.2" />
-		<PackageVersion Include="System.CommandLine" Version="2.0.1" />
-		<PackageVersion Include="TUnit" Version="1.5.70" />
-	</ItemGroup>
-
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageVersion Include="Combinatorics" Version="2.0.0" />
+    <PackageVersion Include="CommunityToolkit.HighPerformance" Version="8.4.2" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageVersion Include="Microsoft.Z3" Version="4.12.2" />
+    <PackageVersion Include="System.CommandLine" Version="2.0.1" />
+    <PackageVersion Include="TUnit" Version="1.87.12" />
+  </ItemGroup>
 </Project>
