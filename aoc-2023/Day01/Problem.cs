@@ -68,38 +68,6 @@ public class Problem
 		return (part1, part2);
 	}
 
-	[Benchmark]
-	public void OldWay()
-	{
-		var total = 0;
-
-		foreach (var line in ReadFileLines("input.txt")) {
-			total += (FirstNumber(line, _words) * 10) + LastNumber(line, _words);
-		}
-	}
-
-	[Benchmark]
-	public void NewWay()
-	{
-		var total = 0;
-
-		foreach (var line in ReadFileLines("input.txt")) {
-			var lspan = line.AsSpan();
-			total += (FirstNumber(lspan, _wordPairs) * 10) + LastNumber(lspan, _wordPairs);
-		}
-	}
-
-
-	[Benchmark]
-	public void NewCombined()
-	{
-		var total = 0;
-
-		foreach (var line in ReadFileLines("input.txt")) {
-			total += ParseNumber(line, _wordPairs);
-		}
-	}
-
 	private static int ParseNumber(string line, NumberPair[] numberPairs)
 	{
 		var searchIn = line.AsSpan();
@@ -195,4 +163,39 @@ public class Problem
 	// 	Assert.Equal(55108, answers.Item1);
 	// 	Assert.Equal(56324, answers.Item2);
 	// }
+
+	public class Benchmarks
+	{
+		[Benchmark]
+		public void OldWay()
+		{
+			var total = 0;
+
+			foreach (var line in ReadFileLines("input.txt")) {
+				total += (FirstNumber(line, _words) * 10) + LastNumber(line, _words);
+			}
+		}
+
+		[Benchmark]
+		public void NewWay()
+		{
+			var total = 0;
+
+			foreach (var line in ReadFileLines("input.txt")) {
+				var lspan = line.AsSpan();
+				total += (FirstNumber(lspan, _wordPairs) * 10) + LastNumber(lspan, _wordPairs);
+			}
+		}
+
+
+		[Benchmark]
+		public void NewCombined()
+		{
+			var total = 0;
+
+			foreach (var line in ReadFileLines("input.txt")) {
+				total += ParseNumber(line, _wordPairs);
+			}
+		}
+	}
 }

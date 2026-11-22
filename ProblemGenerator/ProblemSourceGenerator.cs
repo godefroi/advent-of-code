@@ -29,7 +29,7 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 		CharArray,
 	}
 
-	private record struct ExecuteModel(string ContainingType, InputType InputType, int Year, int Day, string Path);
+	private record struct ExecuteModel(string ContainingType, InputType InputType, string? BenchmarksType, int Year, int Day, string Path);
 	private record struct ItemData(string Path, TextSpan NodeSpan, LinePositionSpan LineSpan, DiagnosticDescriptor? ErrorDesc, EquatableArray<string>? ErrorParams, ExecuteModel? ExecuteModel);
 
 	public void Initialize(IncrementalGeneratorInitializationContext context)
@@ -179,9 +179,12 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 			return new(location.SourceTree!.FilePath, location.SourceSpan, location.GetLineSpan().Span, _wrongNamespaceFormat, null, null);
 		}
 
+		var benchmarks = symbol.ContainingType.GetTypeMembers().FirstOrDefault(s => s.Name.EndsWith("Benchmarks", StringComparison.OrdinalIgnoreCase));
+
 		var model = new ExecuteModel(
 			ContainingType: symbol.ContainingType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
 			InputType: input,
+			BenchmarksType: benchmarks != null ? benchmarks.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) : null,
 			Year: year,
 			Day: day,
 			Path: Path.GetDirectoryName(location.SourceTree!.FilePath)
@@ -240,7 +243,7 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 			sw.WriteLine($"\t\t\t\tday         : {m.Day.ToString(CultureInfo.InvariantCulture)},");
 			sw.WriteLine($"\t\t\t\tpath        : {SymbolDisplay.FormatLiteral(m.Path, true)},");
 			sw.WriteLine($"\t\t\t\tproblemType : typeof({m.ContainingType}),");
-			sw.WriteLine($"\t\t\t\tbenchmarks  : null,");
+			sw.WriteLine($"\t\t\t\tbenchmarks  : {(m.BenchmarksType == null ? "null" : $"typeof({m.BenchmarksType})")},");
 			sw.WriteLine($"\t\t\t\tmain        : {main}");
 			sw.WriteLine($"\t\t\t)");
 			sw.WriteLine($"\t\t}},");
