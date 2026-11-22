@@ -7,6 +7,8 @@ namespace AdventOfCode;
 
 public partial record ProblemMetadata
 {
+	public ProblemMetadata() { }
+
 	[SetsRequiredMembers]
 	public ProblemMetadata(Func<string[], (long, long)> main, Type problemType, Type? benchmarkType, [CallerFilePath]string filePath = "")
 	{

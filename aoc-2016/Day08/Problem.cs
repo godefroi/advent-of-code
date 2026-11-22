@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using CommunityToolkit.HighPerformance;
 
 namespace AdventOfCode.Year2016.Day08;
