@@ -14,6 +14,8 @@
 	</PropertyGroup>
 
 	<ItemGroup Condition="$(MSBuildProjectName.StartsWith('aoc-'))">
+		<!-- reference the generator -->
+		<ProjectReference Include="$(MSBuildThisFileDirectory)ProblemGenerator\ProblemGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 		<ProjectReference Include="$(MSBuildThisFileDirectory)AdventTools\AdventTools.csproj" />
 		<!-- Private so TUnit doesn't flow into the runner (which references every year) and turn it into a test app. -->
 		<PackageReference Include="TUnit" PrivateAssets="all" />

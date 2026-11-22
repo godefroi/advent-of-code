@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2025.Day06;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var ranges      = FindColumns(input);

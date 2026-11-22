@@ -4,8 +4,6 @@ namespace AdventOfCode.Year2024.Day10;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), typeof(Benchmarks));
-
 	public static (long, long) Execute(string[] input) => ExecuteArr(input);
 
 	public static (long, long) ExecuteArr(string[] input)

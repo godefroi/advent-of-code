@@ -2,8 +2,6 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long part1, long part2) Execute(string[] input)
 	{
 		var part_1_position = new Position();

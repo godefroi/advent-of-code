@@ -7,8 +7,6 @@ public class Problem
 	private static readonly Coordinate _left = new(-1, 0);
 	private static readonly Coordinate _right = new(+1, 0);
 
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var pos = Coordinate.Empty;

@@ -2,8 +2,6 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	private const long DECRYPTION_KEY = 811589153;
 
 	public static (long, long) Execute(string[] input)

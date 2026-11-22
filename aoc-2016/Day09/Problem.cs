@@ -5,8 +5,6 @@ namespace AdventOfCode.Year2016.Day09;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var chars = new char[input.Sum(s => s.Length)];

@@ -7,8 +7,6 @@ public class Problem
 {
 	private readonly static Op[] _operations = Enum.GetValues<Op>();
 
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), typeof(Benchmarks));
-
 	public static (long, long) Execute(string[] input)
 	{
 		Span<long> nums = stackalloc long[16];

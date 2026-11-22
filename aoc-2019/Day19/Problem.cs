@@ -2,8 +2,6 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var program = input.Single().Split(',').Select(long.Parse).ToList();

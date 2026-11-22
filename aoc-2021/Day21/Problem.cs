@@ -6,8 +6,6 @@ public class Problem
 {
 	private const int WINNING_SCORE = 21;
 
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var positions  = input.Select(l => int.Parse(Regex.Match(l, ": (?<start>\\d+)").Groups["start"].ValueSpan)).ToArray();

@@ -4,8 +4,6 @@ namespace AdventOfCode.Year2023.Day17;
 
 public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	private readonly static Coordinate _north = new(0, -1);
 	private readonly static Coordinate _south = new(0, 1);
 	private readonly static Coordinate _east = new(1, 0);

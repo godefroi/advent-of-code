@@ -2,8 +2,6 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, string) Execute(string[] input)
 	{
 		var inputLine = input.Single();

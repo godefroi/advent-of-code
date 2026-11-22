@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2023.Day12;
 
 public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		Span<Range> groupRanges = stackalloc Range[20]; // probably 20 is enough?

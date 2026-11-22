@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2023.Day06;
 
 public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var races = Parse(input);

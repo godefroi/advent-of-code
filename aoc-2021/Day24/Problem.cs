@@ -2,9 +2,7 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
-    internal static (long, long) Execute(string[] input)
+    public static (long, long) Execute(string[] input)
 	{
 		Console.WriteLine("DIV  CHECK  OFFSET");
 

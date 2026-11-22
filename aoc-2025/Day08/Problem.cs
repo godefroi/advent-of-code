@@ -4,8 +4,6 @@ namespace AdventOfCode.Year2025.Day08;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), typeof(Day08Benchmarks));
-
 	public static (long, long) Execute(string[] input)
 	{
 		Span<Range> ranges = stackalloc Range[3];

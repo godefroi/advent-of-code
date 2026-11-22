@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2023.Day07;
 
 public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	private const int SCORE_FIVE_OF_A_KIND = 7;
 	private const int SCORE_FOUR_OF_A_KIND = 6;
 	private const int SCORE_FULL_HOUSE = 5;

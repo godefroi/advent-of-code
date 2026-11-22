@@ -17,8 +17,6 @@ public class Problem
 		new(_down, Direction.Down),
 	];
 
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var map     = CreateMap(input, c => c);

@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2024.Day01;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var (left, right) = OrderInputs(input/*.AsParallel()*/.Select(ParsePair));

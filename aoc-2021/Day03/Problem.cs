@@ -2,8 +2,6 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long p1, long p2) Execute(string[] input)
 	{
 		var counts   = new int[input.First().Length];

@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2023.Day11;
 
 public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var galaxies = new List<Coordinate>(256);

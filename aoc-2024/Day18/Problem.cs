@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2024.Day18;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, string) Execute(string[] input)
 	{
 		var (xMax, yMax) = input.Length switch {

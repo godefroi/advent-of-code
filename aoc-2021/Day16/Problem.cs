@@ -4,8 +4,6 @@ public class Problem
 {
 	private static string _padding = "";
 
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long versionsum, long value) Execute(string[] input)
 	{
 		var packet  = ParsePacket(ParseHex(input.First()));

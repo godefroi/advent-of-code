@@ -16,8 +16,6 @@ public class Problem
 
 	private const bool DRAW_MAP = false;
 
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	private static int PropagateOxygen(Tile[,] map, int oxygenX, int oxygenY)
 	{
 		var xmax         = map.GetLength(0);

@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2025.Day10;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var p1 = input.Sum(l => Part1(l));

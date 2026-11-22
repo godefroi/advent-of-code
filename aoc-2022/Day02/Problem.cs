@@ -4,8 +4,6 @@ using Translation = Dictionary<char, Problem.Move>;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] lines)
 	{
 		var translation = new Translation() {

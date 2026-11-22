@@ -4,8 +4,6 @@ namespace AdventOfCode.Year2019.Day07;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var program = input.Single();

@@ -4,8 +4,6 @@ namespace AdventOfCode.Year2016.Day08;
 
 public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, string) Execute(string[] input)
 	{
 		var screen = new char[50, 6];

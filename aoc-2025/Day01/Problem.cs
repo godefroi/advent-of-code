@@ -4,8 +4,6 @@ public class Problem
 {
 	private const int _dialCount = 100;
 
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		// TODO: this is brute-force, and could be *massively* improved performance-wise.

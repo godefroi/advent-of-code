@@ -2,8 +2,6 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	private const char CHAR_SAND    = 'o';
 	private const char CHAR_ROCK    = '#';
 	private const char CHAR_SOURCE  = '+';

@@ -4,7 +4,7 @@ namespace AdventOfCode.Year2025.Day07;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(ExecuteCA, typeof(Problem), typeof(Day07Benchmarks));
+	public static (long, long) Execute(char[] input) => ExecuteCA(input);
 
 	public static (long, long) ExecuteSA(string[] input)
 	{

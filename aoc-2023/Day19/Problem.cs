@@ -6,8 +6,6 @@ namespace AdventOfCode.Year2023.Day19;
 
 public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var workflows = new Dictionary<string, Workflow>(750);

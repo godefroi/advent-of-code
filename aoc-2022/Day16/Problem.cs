@@ -6,8 +6,6 @@ namespace AdventOfCode.Year2022.Day16;
 
 public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var rooms       = input.Select(Room.Parse).ToDictionary(r => r.Name);

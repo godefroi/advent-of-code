@@ -2,8 +2,6 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long inc, long winc) Execute(string[] input)
 	{
 		var numbers = input.Select(int.Parse);

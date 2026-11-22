@@ -2,9 +2,7 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
-	internal static (long max, long topThree) Execute(string[] lines)
+	public static (long max, long topThree) Execute(string[] lines)
 	{
 		var elves = ChunkByEmpty(lines).Select(group => group.Select(s => long.Parse(s)).Sum()).OrderDescending().ToList();
 		var ret   = (elves.First(), elves.Take(3).Sum());

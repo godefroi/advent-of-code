@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2016.Day02;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (string, string) Execute(string[] input)
 	{
 		var part1Map = new Dictionary<char, Dictionary<char, char>>() {

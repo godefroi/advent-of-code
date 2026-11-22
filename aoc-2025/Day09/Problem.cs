@@ -4,8 +4,6 @@ namespace AdventOfCode.Year2025.Day09;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), typeof(Day09Benchmarks));
-
 	public static (long, long) Execute(string[] input)
 	{
 		var coords = new Coordinate[input.Length];

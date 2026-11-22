@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2024.Day17;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (string, long) Execute(string[] input)
 	{
 		var computer = Parse(input);

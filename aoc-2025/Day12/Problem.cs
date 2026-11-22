@@ -5,8 +5,6 @@ namespace AdventOfCode.Year2025.Day12;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		// there are 6 shapes, each a 3x3 grid

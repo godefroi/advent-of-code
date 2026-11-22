@@ -5,8 +5,6 @@ namespace AdventOfCode.Year2023.Day03;
 
 public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		//input = File.ReadAllLines(@"C:\Users\MarkParker\source\repos\aoc-erick\2023\dayThree\input.txt");

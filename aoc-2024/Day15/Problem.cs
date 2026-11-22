@@ -9,8 +9,6 @@ public class Problem
 	private const char _boxRight = ']';
 	private const char _robot = '@';
 
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long, long) Execute(string[] input)
 	{
 		var (map, robot1, directions) = Parse(input);

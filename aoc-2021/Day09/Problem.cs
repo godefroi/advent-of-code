@@ -2,8 +2,6 @@ namespace AdventOfCode.Year2021.Day09;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (long p1, long p2) Execute(string[] input)
 	{
 		var map   = input.SelectMany((line, y) => line.Select((c, x) => new Location(x, y, int.Parse(c.ToString())))).ToList();

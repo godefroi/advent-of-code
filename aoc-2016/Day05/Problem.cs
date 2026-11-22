@@ -4,8 +4,6 @@ namespace AdventOfCode.Year2016.Day05;
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	public static (string, string) Execute(string[] input)
 	{
 		var part1 = new List<char>(8);

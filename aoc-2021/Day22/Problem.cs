@@ -1,10 +1,8 @@
 ﻿namespace AdventOfCode.Year2021.Day22;
 
-internal partial class Problem
+public partial class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
-	internal static (long, long) Execute(string[] input)
+	public static (long, long) Execute(string[] input)
 	{
 		var instructions = input.Select(Parse).ToArray();
 		var part1        = Calculate(instructions.Where(c => c.Cuboid.MinX >= -50 && c.Cuboid.MaxX <= 50 && c.Cuboid.MinY >= -50 && c.Cuboid.MaxY <= 50 && c.Cuboid.MinZ >= -50 && c.Cuboid.MaxZ <= 50));

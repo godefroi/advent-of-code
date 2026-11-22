@@ -2,8 +2,6 @@
 
 public class Problem
 {
-	public static ProblemMetadata Metadata { get; } = new(Execute, typeof(Problem), null);
-
 	private const int HORIZONTAL_WIDTH = 40;
 	private const int VERTICAL_HEIGHT  = 6;
 
