@@ -7,9 +7,9 @@ public static class Test
 	public static Command GetCommand()
 	{
 		var command = new Command("test", "Execute tests for a problem (or problems)") {
-			Options.All,
-			Options.Year,
-			Options.Day,
+			Options = {
+				Options.Day
+			}
 		};
 
 		command.SetAction(Execute);

@@ -13,8 +13,9 @@ public static class Benchmarks
 	public static Command GetCommand()
 	{
 		var command = new Command("benchmarks", "Execute benchmarks associated with a problem") {
-			Options.Year,
-			Options.Day,
+			Options = {
+				Options.Day
+			}
 		};
 
 		command.SetAction(Execute);

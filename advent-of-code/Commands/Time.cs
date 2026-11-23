@@ -7,11 +7,11 @@ public static class Time
 	public static Command GetCommand()
 	{
 		var command = new Command("time", "Time the execution of a problem (or problems)") {
-			Options.All,
-			Options.Year,
-			Options.Day,
-			Options.Warmups,
-			Options.Executions,
+			Options = {
+				Options.Day,
+				Options.Warmups,
+				Options.Executions,
+			}
 		};
 
 		command.SetAction(Execute);

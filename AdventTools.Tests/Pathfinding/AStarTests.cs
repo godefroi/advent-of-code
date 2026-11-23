@@ -14,7 +14,7 @@ public class AStarTests
 			((coord.X, coord.Y - 1), 1)
 		}, (f, t) => Coordinate.ManhattanDistance(f, t));
 
-		await Assert.That(path).IsNotNull().IsEquivalentTo([
+		await Assert.That(path).IsNotNull().And.IsEquivalentTo([
 			new Coordinate(10, 10),
 			new Coordinate(10, 11),
 			new Coordinate(10, 12),
@@ -44,7 +44,7 @@ public class AStarTests
 			return ret.Where(item => !excluded.Contains(item.Item1));
 		}, (f, t) => Coordinate.ManhattanDistance(f, t));
 
-		await Assert.That(path).IsNotNull().IsEquivalentTo([
+		await Assert.That(path).IsNotNull().And.IsEquivalentTo([
 			new Coordinate(10, 10),
 			new Coordinate(11, 10),
 			new Coordinate(11, 11),
@@ -82,7 +82,7 @@ public class AStarTests
 			return ret;
 		}, (f, t) => Coordinate.ManhattanDistance(f, t));
 
-		await Assert.That(path).IsNotNull().IsEquivalentTo([
+		await Assert.That(path).IsNotNull().And.IsEquivalentTo([
 			new Coordinate(10, 10),
 			new Coordinate(11, 10),
 			new Coordinate(12, 10),

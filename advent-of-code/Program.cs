@@ -1,5 +1,4 @@
 ﻿using System.CommandLine;
-
 using static AdventOfCode.AnsiCodes;
 
 namespace AdventOfCode;
@@ -9,19 +8,24 @@ public static class Program
 	public static async Task<int> Main(string[] args)
 	{
 		var command = new RootCommand("Advent of Code runner") {
-			Commands.List.GetCommand(),
-			Commands.Time.GetCommand(),
-			Commands.Benchmarks.GetCommand(),
-			Commands.Test.GetCommand(),
-			Commands.Options.Year,
-			Commands.Options.Day,
-			Commands.Options.InputName,
+			Options = {
+				Commands.Options.Year,
+				Commands.Options.Day,
+				Commands.Options.All,
+				Commands.Options.InputName,
+			},
+			Subcommands = {
+				Commands.List.GetCommand(),
+				Commands.Time.GetCommand(),
+				Commands.Benchmarks.GetCommand(),
+				Commands.Test.GetCommand(),
+			},
 		};
 
 		command.SetAction(async parseResult => {
 			var year      = parseResult.GetValue(Commands.Options.Year);
 			var day       = parseResult.GetValue(Commands.Options.Day);
-			var inputName = parseResult.GetValue(Commands.Options.InputName) ?? throw new InvalidOperationException("No input name received from option.");
+			var inputName = parseResult.GetValue(Commands.Options.InputName)!;
 			var problems  = Problems.GetProblems(parseResult);
 
 			foreach (var problem in problems) {
