@@ -14,7 +14,8 @@ public static class Benchmarks
 	{
 		var command = new Command("benchmarks", "Execute benchmarks associated with a problem") {
 			Options = {
-				Options.Day
+				Options.Day,
+				Options.All
 			}
 		};
 

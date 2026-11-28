@@ -15,10 +15,11 @@ public static class Program
 				Commands.Options.InputName,
 			},
 			Subcommands = {
-				Commands.List.GetCommand(),
-				Commands.Time.GetCommand(),
 				Commands.Benchmarks.GetCommand(),
+				Commands.List.GetCommand(),
+				Commands.Scaffold.GetCommand(),
 				Commands.Test.GetCommand(),
+				Commands.Time.GetCommand(),
 			},
 		};
 

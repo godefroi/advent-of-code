@@ -11,17 +11,19 @@ public static class Options
 	public static Option<bool> All { get; } = new("--all") {
 		Description = "Include all problems",
 		DefaultValueFactory = pr => false,
-		Recursive = true,
+		Recursive = false,
 	};
 
 	public static Option<int> Warmups { get; } = new("--warmups") {
 		Description = "Number of times to execute problems for warmup",
 		DefaultValueFactory = pr => 10,
+		Recursive = false,
 	};
 
 	public static Option<int> Executions { get; } = new("--executions") {
 		Description = "Number of times to execute each problem",
 		DefaultValueFactory = pr => 5000,
+		Recursive = false,
 		Validators = {
 			result => {
 				if (result.GetValueOrDefault<int>() < 1) {
@@ -34,6 +36,7 @@ public static class Options
 	public static Option<string> InputName { get; } = new("--inputFile") {
 		Description = "Filename to read as problem input (env AOC_INPUTFILE)",
 		DefaultValueFactory = pr => _envVarInput ?? "input.txt",
+		Recursive = false,
 	};
 
 	public static Option<int> Year { get; } = new("--year") {

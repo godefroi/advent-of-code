@@ -7,6 +7,9 @@ public static class List
 	public static Command GetCommand()
 	{
 		var command = new Command("list", "List available problems") {
+			Options = {
+				Options.All				
+			},
 			Validators = {
 				result => {
 					// in this specific command, you can't specify --year and --all

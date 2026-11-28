@@ -11,6 +11,7 @@ public static class Time
 				Options.Day,
 				Options.Warmups,
 				Options.Executions,
+				Options.All
 			}
 		};
 

@@ -8,7 +8,8 @@ public static class Test
 	{
 		var command = new Command("test", "Execute tests for a problem (or problems)") {
 			Options = {
-				Options.Day
+				Options.Day,
+				Options.All
 			}
 		};
 
