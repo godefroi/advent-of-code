@@ -4,7 +4,17 @@ namespace AdventOfCode;
 
 	internal class ScoreSet<N> : IDictionary<N, float> where N : notnull
 	{
-		private readonly Dictionary<N, float> _coordinates = [];
+		private readonly Dictionary<N, float> _coordinates;
+
+		public ScoreSet() : this(EqualityComparer<N>.Default)
+		{
+			
+		}
+
+		public ScoreSet(IEqualityComparer<N> equalityComparer)
+		{
+			_coordinates = new(equalityComparer);
+		}
 
 		public float this[N key] {
 			get => _coordinates.TryGetValue(key, out var value) ? value : float.PositiveInfinity;

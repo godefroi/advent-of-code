@@ -20,16 +20,13 @@ public partial class Problem
 
 		Func<PathState, IEnumerable<(PathState, float)>> findAdjacentNodes1 = currentState => FindAdjacentNodesPart1(map, width, height, currentState);
 		Func<PathState, IEnumerable<(PathState, float)>> findAdjacentNodes2 = currentState => FindAdjacentNodesPart2(map, width, height, currentState);
-		Func<PathState, PathState, float> distanceHeuristic = (from, to) => Coordinate.ManhattanDistance(from.Node.Coordinates, to.Node.Coordinates);
 
-		var comparer   = EqualityComparer<PathState>.Create((state1, state2) => state1.Node == state2.Node, state => state.Node.GetHashCode());
 		var startState = new PathState(start, _east, 0);
-		var goalState  = new PathState(goal, _north, -1);
 
-		var path1 = AStar.FindPath(startState, goalState, findAdjacentNodes1, distanceHeuristic, comparer);
+		var path1 = AStar.FindPath(startState, s => s.Node == goal, findAdjacentNodes1, s => Coordinate.ManhattanDistance(s.Node.Coordinates, goal.Coordinates));
 		var part1 = path1 == null ? -1 : path1.Skip(1).Sum(n => n.Node.HeatLoss);
 
-		var path2 = AStar.FindPath(startState, goalState, findAdjacentNodes2, distanceHeuristic, comparer);
+		var path2 = AStar.FindPath(startState, s => s.Node == goal && s.DirectionCount >= 4, findAdjacentNodes2, s => Coordinate.ManhattanDistance(s.Node.Coordinates, goal.Coordinates));
 		var part2 = path2 == null ? -1 : path2.Skip(1).Sum(n => n.Node.HeatLoss);
 
 		return (part1, part2);
@@ -115,12 +112,6 @@ public partial class Problem
 		if (south != null && south.Value.Y > mapHeight - 1) south = null;
 		if (east != null && east.Value.X > mapWidth - 1) east = null;
 		if (west != null && west.Value.X < 0) west = null;
-
-		// we need to have been travelling in the same direction at least 4 nodes to be able to stop
-		if (north != null && north.Value.X == mapWidth - 1 && north.Value.Y == mapHeight - 1 && dirCount < 4) north = null;
-		if (south != null && south.Value.X == mapWidth - 1 && south.Value.Y == mapHeight - 1 && dirCount < 4) south = null;
-		if (east  != null && east.Value.X  == mapWidth - 1 && east.Value.Y  == mapHeight - 1 && dirCount < 4) east  = null;
-		if (west  != null && west.Value.X  == mapWidth - 1 && west.Value.Y  == mapHeight - 1 && dirCount < 4) west  = null;
 
 		if (north != null) {
 			var northNode = map[north.Value.X, north.Value.Y];

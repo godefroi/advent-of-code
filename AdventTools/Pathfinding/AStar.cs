@@ -53,23 +53,29 @@ public static class AStar
 	//	return null;
 	//}
 
-	public static Stack<N>? FindPath<N>(N start, N goal, Func<N, IEnumerable<(N node, float weight)>> retrieveAdjacentNodes, Func<N, N, float> heuristic) where N : notnull, IEquatable<N> => FindPath(start, goal, retrieveAdjacentNodes, heuristic, EqualityComparer<N>.Default);
+	public static Stack<N>? FindPath<N>(N start, N goal, Func<N, IEnumerable<(N node, float weight)>> retrieveAdjacentNodes, Func<N, N, float> heuristic) where N : notnull, IEquatable<N>
+		=> FindPath(start, goal, retrieveAdjacentNodes, heuristic, EqualityComparer<N>.Default);
 
 	public static Stack<N>? FindPath<N>(N start, N goal, Func<N, IEnumerable<(N node, float weight)>> retrieveAdjacentNodes, Func<N, N, float> heuristic, IEqualityComparer<N> equalityComparer) where N : notnull
+		=> FindPath(start, n => equalityComparer.Equals(n, goal), retrieveAdjacentNodes, n => heuristic(n, goal), equalityComparer);
+
+	public static Stack<N>? FindPath<N>(N start, Func<N, bool> isGoal, Func<N, IEnumerable<(N node, float weight)>> retrieveAdjacentNodes, Func<N, float> heuristic) where N : notnull, IEquatable<N>
+		=> FindPath(start, isGoal, retrieveAdjacentNodes, heuristic, EqualityComparer<N>.Default);
+
+	public static Stack<N>? FindPath<N>(N start, Func<N, bool> isGoal, Func<N, IEnumerable<(N node, float weight)>> retrieveAdjacentNodes, Func<N, float> heuristic, IEqualityComparer<N> equalityComparer) where N : notnull
 	{
 		var openSet  = new PriorityQueue<N, float>();
-		var cameFrom = new Dictionary<N, N>();
-		var gScore   = new ScoreSet<N>();
-		var fScore   = new ScoreSet<N>();
+		var cameFrom = new Dictionary<N, N>(equalityComparer);
+		var gScore   = new ScoreSet<N>(equalityComparer);
+		var fScore   = new ScoreSet<N>(equalityComparer);
 
 		gScore[start] = 0;
+		fScore[start] = heuristic(start);
 
 		openSet.Enqueue(start, fScore[start]);
 
-		while (openSet.Count > 0) {
-			var current = openSet.Dequeue();
-
-			if (equalityComparer.Equals(current, goal)) {
+		while (openSet.TryDequeue(out var current, out var priority)) {
+			if (isGoal(current)) {
 				// we're done... reconstruct the path and get out
 				// return reconstruct_path(cameFrom, current)
 				var path = new Stack<N>();
@@ -83,17 +89,20 @@ public static class AStar
 				return path;
 			}
 
+			// a better copy of this node was enqueued after this one; it's already been expanded
+			if (priority > fScore[current]) {
+					continue;
+			}
+
 			foreach (var (neighbor, weight) in retrieveAdjacentNodes(current)) {
 				var tentativeGScore = gScore[current] + weight;
 
 				if (tentativeGScore < gScore[neighbor]) {
 					cameFrom[neighbor] = current;
 					gScore[neighbor] = tentativeGScore;
-					fScore[neighbor] = tentativeGScore + heuristic(neighbor, goal);
+					fScore[neighbor] = tentativeGScore + heuristic(neighbor);
 
-					if (!openSet.UnorderedItems.Any(i => i.Element.Equals(neighbor))) {
-						openSet.Enqueue(neighbor, fScore[neighbor]);
-					}
+					openSet.Enqueue(neighbor, fScore[neighbor]);
 				}
 			}
 		}

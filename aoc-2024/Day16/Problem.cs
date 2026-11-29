@@ -1,5 +1,4 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.DotNet.PlatformAbstractions;
 
 namespace AdventOfCode.Year2024.Day16;
 
@@ -36,10 +35,8 @@ https://github.com/Matt90hz/AdventOfCode/blob/master/AdventOfCode2024/Day16/Rein
 
 	private static long FindBestPath(char[,] map, (Coordinate Location, Direction Direction) startPos, Coordinate end)
 	{
-		var endPos    = (Location: end, Direction: Direction.East);
-		var comparer  = EqualityComparer<(Coordinate Location, Direction Direction)>.Create((x, y) => x.Location == y.Location);
 		var nextNodes = ((Coordinate Location, Direction Direction) curPos) => FindAdjacentNodes(map, curPos).Select(an => (an.Item1, (float)an.Item2));
-		var path      = AStar.FindPath<(Coordinate Location, Direction Direction)>(startPos, endPos, nextNodes, (from, to) => Coordinate.ManhattanDistance(from.Location, to.Location), comparer);
+		var path      = AStar.FindPath<(Coordinate Location, Direction Direction)>(startPos, s => s.Location == end, nextNodes, s => Coordinate.ManhattanDistance(s.Location, end));
 		var lastDir   = startPos.Direction;
 		var cost      = 0;
 
