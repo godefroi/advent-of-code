@@ -23,6 +23,11 @@ public static class Combinations
 
 			// if we're not initialized, do that first
 			if (!_initialized) {
+				// if k > n, then there *are* no combinations
+				if (k > n) {
+					return false;
+				}
+
 				for (i = 0; i < k; i++) {
 					_indices[i] = i;
 				}
@@ -73,6 +78,10 @@ public static class Combinations
 
 		public bool MoveNext()
 		{
+			if (_items.Length > 30) {
+				throw new InvalidOperationException("Cannot enumerate power sets for more than 30 items (the shifts would be wrong)");
+			}
+
 			if (_mask >= (1 << _items.Length)) {
 				return false;
 			}

@@ -1,7 +1,8 @@
 {
     "files.exclude": {
-        "*/bin": true,
-        "*/obj": true,
-        "*/BenchmarkDotNet.Artifacts": true
-    }
+        "**/bin": true,
+        "**/obj": true,
+        "**/BenchmarkDotNet.Artifacts": true
+    },
+    "explorer.excludeGitIgnore": false
 }
