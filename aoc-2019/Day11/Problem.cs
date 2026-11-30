@@ -2,14 +2,13 @@
 
 public class Problem
 {
-	public static (long, long) Execute(string[] input)
+	public static (long, string) Execute(string[] input)
 	{
 		var program = input.Single();
 		var part1   = Part1(program);
+		var part2   = Part2(program);
 
-		Part2(program);
-
-		return (part1, 0);
+		return (part1, part2);
 	}
 
 	private static int Part1(string program)
@@ -21,7 +20,7 @@ public class Problem
 		return hull.CountPaintedPanels();
 	}
 
-	private static void Part2(string program)
+	private static string Part2(string program)
 	{
 		var hull = new Hull();
 
@@ -29,14 +28,19 @@ public class Problem
 
 		PaintHull(program, hull);
 
+		var output = new char[hull.Width + 1, hull.Height + 1];
+
 		//Console.WriteLine($"width: {hull.Width} height: {hull.Height}");
 		for (var y = 0; y <= hull.Height; y++) {
 			for (var x = 0; x <= hull.Width; x++) {
-				Console.Write(hull[x, y] == Color.White ? "*" : " ");
+				//Console.Write(hull[x, y] == Color.White ? "*" : " ");
+				output[x, y] = hull[x, y] == Color.White ? '#' : '.';
 			}
 
-			Console.WriteLine();
+			//Console.WriteLine();
 		}
+
+		return OCR.Recognize(output);
 	}
 
 	private static void PaintHull(string program, Hull hull)
