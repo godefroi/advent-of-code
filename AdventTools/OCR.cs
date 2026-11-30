@@ -28,8 +28,8 @@ public class OCR
 
 	public static string Recognize(char[,] text)
 	{
-		var width   = text.GetLength(1);
-		var height  = text.GetLength(0);
+		var width   = text.GetLength(0);
+		var height  = text.GetLength(1);
 		var curChar = 0;
 
 		// 32 should be enough for anyone
@@ -129,7 +129,7 @@ public class OCR
 		var curCol    = 0;
 		var charStart = 0;
 
-		while (true) {
+		while (curCol <= colCount) {
 			// for each column, go down through the rows, and if none are pixels, we've found a divide between
 			// characters. If all are char.MinValue, then we've found the end
 			var haveChar  = false;
