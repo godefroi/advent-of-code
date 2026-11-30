@@ -51,6 +51,38 @@ public class Problem
 			}
 		}
 
+		public bool IsSafe()
+		{
+			// TODO: this could be more efficient if we only checked the floors involved in the move
+
+			// a state is safe if, for every floor, no unpowered chips are present
+			// while an RTG of a different element is present
+
+			var eCnt = ElementCount;
+			Span<int> chips = stackalloc int[_maxElements];
+			Span<int> rtgs  = stackalloc int[_maxElements];
+
+			// build the two maps of chip => floor and generator => floor
+			GetItems(chips, rtgs, eCnt);
+
+			// for each unpowered chip
+			for (var e = 0; e < eCnt; e++) {
+				// if the chip is powered, it's safe
+				if (rtgs[e] == chips[e]) {
+					continue;
+				}
+
+				// the chip is unpowered; it's not safe if there are any other rtgs on the chip's floor
+				for (var g = 0; g < eCnt; g++) {
+					if (rtgs[g] == chips[e]) {
+						return false;
+					}
+				}
+			}
+
+			return true;
+		}
+
 		/// <summary>
 		/// Gets the bit position for a given item. Each pair is 4 bits; first 2 are the generator,
 		/// second 2 are the microchip, all following the elevator which is the first 2 bits
@@ -58,23 +90,112 @@ public class Problem
 		private static int BitPositionFor(int elementIndex, bool isGenerator) => (elementIndex * 4) + 2 + (isGenerator ? 0 : 2);
 	}
 
+	// counts for pairs are 3 bits, starting at bit 2 (the third bit)
+	// with 4 floors, everything fits in 48 bits (plus the elevator)
+	private readonly record struct CountState(ulong Bits)
+	{
+		public int ElevatorFloor => (int)(Bits & 0b11uL);
+
+		public int Count(int chipFloor, int genFloor) => Count(BitPositionFor(chipFloor, genFloor));
+
+		public CountState MoveElevator(int floor) => new((Bits & ~0b11uL) | (uint)floor);
+
+		public CountState MoveChip(int fromFloor, int genFloor, int toFloor)
+		{
+			var fromPos = BitPositionFor(fromFloor, genFloor);
+			var fromCnt = Count(fromPos);
+			var toPos   = BitPositionFor(toFloor, genFloor);
+			var toCnt   = Count(toPos);
+
+			return Set(fromPos, fromCnt - 1).Set(toPos, toCnt + 1);
+		}
+
+		public CountState MoveGenerator(int chipFloor, int fromFloor, int toFloor)
+		{
+			var fromPos = BitPositionFor(chipFloor, fromFloor);
+			var fromCnt = Count(fromPos);
+			var toPos   = BitPositionFor(chipFloor, toFloor);
+			var toCnt   = Count(toPos);
+
+			return Set(fromPos, fromCnt - 1).Set(toPos, toCnt + 1);
+		}
+
+		public bool IsSafe()
+		{
+			// A floor is unsafe if some kind with chip == floor and gen != floor has
+			// a nonzero count, and some kind with gen == floor also has a nonzero count.
+			// TODO: we could memoize this
+
+			Span<int> generatorCounts     = stackalloc int[_floorCount];
+			Span<int> unpoweredChipCounts = stackalloc int[_floorCount];
+
+			for (var c = 0; c < _floorCount; c++) {
+				for (var g = 0; g < _floorCount; g++) {
+					var count = Count(c, g);
+
+					generatorCounts[g] += count;
+
+					if (c != g) {
+						unpoweredChipCounts[c] += count;
+					}
+				}
+			}
+
+			for (var f = 0; f < _floorCount; f++) {
+				if (generatorCounts[f] > 0 && unpoweredChipCounts[f] > 0) {
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		private int Count(int bitPos) => (int)((Bits >> bitPos) & 0b111uL);
+
+		private CountState Set(int bitPos, int value) => new((Bits & ~(0b111uL << bitPos)) | ((ulong)(uint)value << bitPos));
+
+		public static CountState FromState(State state)
+		{
+			var ret  = new CountState(0).MoveElevator(state.ElevatorFloor);
+			var eCnt = state.ElementCount;
+
+			if (eCnt > 7) {
+				throw new InvalidOperationException("Cannot hold more than 7 elements");
+			}
+
+			Span<int> chips = stackalloc int[_maxElements];
+			Span<int> rtgs  = stackalloc int[_maxElements];
+
+			state.GetItems(chips, rtgs, eCnt);
+
+			for (var i = 0; i < eCnt; i++) {
+				var bitPos = BitPositionFor(chips[i], rtgs[i]);
+				ret = ret.Set(bitPos, ret.Count(bitPos) + 1);
+			}
+
+			return ret;
+		}
+
+		private static int BitPositionFor(int chipFloor, int genFloor) => (chipFloor * 3 * _floorCount) + (genFloor * 3) + 2;
+	}
+
 	public static (long, long) Execute(string[] input)
 	{
-		var elements = new string?[_maxElements];
-		var state    = State.Empty;
+		var elements   = new string?[_maxElements];
+		var part1State = State.Empty;
 
 		for (var i = 0; i < input.Length; i++) {
-			state = ParseFloor(state, i, input[i], elements);
+			part1State = ParseFloor(part1State, i, input[i], elements);
 		}
 
 		// build a state that represents the goal for part 1; everything at floor 3
 		var goal1 = Enumerable
-			.Range(0, state.ElementCount)
-			.Aggregate(state.MoveElevator(_floorCount - 1), (cur, idx) => cur.MoveChip(idx, _floorCount - 1).MoveGenerator(idx, _floorCount - 1));
+			.Range(0, part1State.ElementCount)
+			.Aggregate(part1State.MoveElevator(_floorCount - 1), (cur, idx) => cur.MoveChip(idx, _floorCount - 1).MoveGenerator(idx, _floorCount - 1));
 
 		// set up the start state for part 2 while we have a p
 		var nextE      = elements.IndexOf((string?)null);
-		var part2State = state
+		var part2State = part1State
 			.Add(nextE, true, 0)
 			.Add(nextE++, false, 0)
 			.Add(nextE, true, 0)
@@ -85,8 +206,13 @@ public class Problem
 			.Range(0, part2State.ElementCount)
 			.Aggregate(part2State.MoveElevator(_floorCount - 1), (cur, idx) => cur.MoveChip(idx, _floorCount - 1).MoveGenerator(idx, _floorCount - 1));
 
-		var moves1 = AStar.FindPath(state, goal1, FindMoves, (_, _) => 1.0f);
-		var moves2 = AStar.FindPath(part2State, goal2, FindMoves, (_, _) => 1.0f);
+		//var moves1 = AStar.FindPath(part1State, s => s.Bits == goal1.Bits, FindMoves, _ => 1.0f);
+		//var moves2 = AStar.FindPath(part2State, s => s.Bits == goal2.Bits, FindMoves, _ => 1.0f);
+
+		var goal1Counts = CountState.FromState(goal1);
+		var goal2Counts = CountState.FromState(goal2);
+		var moves1 = AStar.FindPath(CountState.FromState(part1State), s => s.Bits == goal1Counts.Bits, FindMoves, _ => 1.0f);
+		var moves2 = AStar.FindPath(CountState.FromState(part2State), s => s.Bits == goal2Counts.Bits, FindMoves, _ => 1.0f);
 
 		return ((moves1?.Count ?? 0) - 1, (moves2?.Count ?? 0) - 1);
 	}
@@ -123,7 +249,7 @@ public class Problem
 					// move them down
 					var destFloor = eFloor - 1;
 					var downState = state.MoveElevator(destFloor).MoveChip(i, destFloor).MoveChip(j, destFloor);
-					if (IsSafe(downState)) {
+					if (downState.IsSafe()) {
 						yield return (downState, 1.0f);
 					}
 				}
@@ -132,7 +258,7 @@ public class Problem
 					// move them up
 					var destFloor = eFloor + 1;
 					var nextState = state.MoveElevator(destFloor).MoveChip(i, destFloor).MoveChip(j, destFloor);
-					if (IsSafe(nextState)) {
+					if (nextState.IsSafe()) {
 						yield return (nextState, 1.0f);
 					}
 				}
@@ -154,7 +280,7 @@ public class Problem
 					// move them down
 					var destFloor = eFloor - 1;
 					var downState = state.MoveElevator(destFloor).MoveGenerator(i, destFloor).MoveGenerator(j, destFloor);
-					if (IsSafe(downState)) {
+					if (downState.IsSafe()) {
 						yield return (downState, 1.0f);
 					}
 				}
@@ -163,7 +289,7 @@ public class Problem
 					// move them up
 					var destFloor = eFloor + 1;
 					var nextState = state.MoveElevator(destFloor).MoveGenerator(i, destFloor).MoveGenerator(j, destFloor);
-					if (IsSafe(nextState)) {
+					if (nextState.IsSafe()) {
 						yield return (nextState, 1.0f);
 					}
 				}
@@ -185,7 +311,7 @@ public class Problem
 					// move them down
 					var destFloor = eFloor - 1;
 					var downState = state.MoveElevator(destFloor).MoveChip(i, destFloor).MoveGenerator(j, destFloor);
-					if (IsSafe(downState)) {
+					if (downState.IsSafe()) {
 						yield return (downState, 1.0f);
 					}
 				}
@@ -194,7 +320,7 @@ public class Problem
 					// move them up
 					var destFloor = eFloor + 1;
 					var nextState = state.MoveElevator(destFloor).MoveChip(i, destFloor).MoveGenerator(j, destFloor);
-					if (IsSafe(nextState)) {
+					if (nextState.IsSafe()) {
 						yield return (nextState, 1.0f);
 					}
 				}
@@ -202,36 +328,96 @@ public class Problem
 		}
 	}
 
-	private static bool IsSafe(State state)
+	private static IEnumerable<(CountState Node, float Weight)> FindMoves(CountState state)
 	{
-		// TODO: this could be more efficient if we only checked the floors involved in the move
+		var eFloor = state.ElevatorFloor;
 
-		// a state is safe if, for every floor, no unpowered chips are present
-		// while an RTG of a different element is present
-
-		var eCnt = state.ElementCount;
-		Span<int> chips = stackalloc int[_maxElements];
-		Span<int> rtgs  = stackalloc int[_maxElements];
-
-		// build the two maps of chip => floor and generator => floor
-		state.GetItems(chips, rtgs, eCnt);
-
-		// for each unpowered chip
-		for (var e = 0; e < eCnt; e++) {
-			// if the chip is powered, it's safe
-			if (rtgs[e] == chips[e]) {
-				continue;
-			}
-
-			// the chip is unpowered; it's not safe if there are any other rtgs on the chip's floor
-			for (var g = 0; g < eCnt; g++) {
-				if (rtgs[g] == chips[e]) {
-					return false;
+		if (eFloor > 0) {
+			foreach (var s in GenerateMoveCases(state, eFloor, eFloor - 1)) {
+				if (s.IsSafe()) {
+					yield return (s.MoveElevator(eFloor - 1), 1.0f);
 				}
 			}
 		}
 
-		return true;
+		if (eFloor < _floorCount - 1) {
+			foreach (var s in GenerateMoveCases(state, eFloor, eFloor + 1)) {
+				if (s.IsSafe()) {
+					yield return (s.MoveElevator(eFloor + 1), 1.0f);
+				}
+			}
+		}
+
+		static IEnumerable<CountState> GenerateMoveCases(CountState state, int eFloor, int dest)
+		{
+			// move one chip; look through all the chips here, wherever their generator is
+			for (var genFloor = 0; genFloor < _floorCount; genFloor++) {
+				var cnt = state.Count(eFloor, genFloor);
+				if (cnt > 0) {
+					yield return state.MoveChip(eFloor, genFloor, dest);
+				}
+			}
+			
+			// move one generator; look through all the generators here
+			for (var chipFloor = 0; chipFloor < _floorCount; chipFloor++) {
+				var cnt = state.Count(chipFloor, eFloor);
+				if (cnt > 0) {
+					yield return state.MoveGenerator(chipFloor, eFloor, dest);
+				}
+			}
+
+			// move two chips
+			for (var genFloor1 = 0; genFloor1 < _floorCount; genFloor1++) {
+				var c1Cnt = state.Count(eFloor, genFloor1);
+
+				if (c1Cnt == 0) {
+					continue;
+				}
+
+				for (var genFloor2 = genFloor1; genFloor2 < _floorCount; genFloor2++) {
+					var c2Cnt = state.Count(eFloor, genFloor2);
+
+					if (((genFloor1 == genFloor2) && c1Cnt > 1) || ((genFloor1 != genFloor2) && c2Cnt > 0)) {
+						yield return state.MoveChip(eFloor, genFloor1, dest).MoveChip(eFloor, genFloor2, dest);
+					}
+				}
+			}
+
+			// move two generators
+			for (var chipFloor1 = 0; chipFloor1 < _floorCount; chipFloor1++) {
+				var g1Cnt = state.Count(chipFloor1, eFloor);
+
+				if (g1Cnt == 0) {
+					continue;
+				}
+
+				for (var chipFloor2 = chipFloor1; chipFloor2 < _floorCount; chipFloor2++) {
+					var g2Cnt = state.Count(chipFloor2, eFloor);
+
+					if (((chipFloor1 == chipFloor2) && g1Cnt > 1) || ((chipFloor1 != chipFloor2) && g2Cnt > 0)) {
+						yield return state.MoveGenerator(chipFloor1, eFloor, dest).MoveGenerator(chipFloor2, eFloor, dest);
+					}
+				}
+			}
+
+			// move a chip and its own generator together
+			var pCnt = state.Count(eFloor, eFloor);
+			if (pCnt > 0) {
+				yield return state.MoveChip(eFloor, eFloor, dest).MoveGenerator(dest, eFloor, dest);
+			}
+
+			// move a chip and some OTHER generator; generally a bad idea
+			for (var chipFloor = 0; chipFloor < _floorCount; chipFloor++) {
+				for (var genFloor = 0; genFloor < _floorCount; genFloor++) {
+					var cCnt = state.Count(eFloor, genFloor);
+					var gCnt = state.Count(chipFloor, eFloor);
+
+					if ((chipFloor == eFloor && genFloor == eFloor && cCnt > 1 && gCnt > 1) || ((chipFloor != eFloor || genFloor != eFloor) && cCnt > 0 && gCnt > 0)) {
+						yield return state.MoveChip(eFloor, genFloor, dest).MoveGenerator(chipFloor, eFloor, dest);
+					}
+				}
+			}
+		}
 	}
 
 	private static State ParseFloor(State state, int floorIdx, ReadOnlySpan<char> floor, string?[] elements)
