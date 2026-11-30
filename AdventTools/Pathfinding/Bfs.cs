@@ -27,4 +27,32 @@ public static class Bfs
 
 		return null;
 	}
+
+	public static Stack<NodeType>? FindPath<NodeType>(NodeType startNode, Func<NodeType, bool> isGoal, Func<NodeType, IEnumerable<NodeType>> findAdjacentNodes, IEqualityComparer<NodeType> equalityComparer) where NodeType : notnull
+	{
+		var queue   = new Queue<NodeType>();
+		var parents = new Dictionary<NodeType, NodeType>(equalityComparer);
+
+		queue.Enqueue(startNode);
+		parents.Add(startNode, startNode);
+
+		while (queue.TryDequeue(out var node)) {
+			if (isGoal(node)) {
+				var path = new Stack<NodeType>();
+				for (var n = node; !equalityComparer.Equals(n, startNode); n = parents[n]) {
+					path.Push(n);
+				}
+				path.Push(startNode);
+				return path;
+			}
+
+			foreach (var adjacent in findAdjacentNodes(node)) {
+				if (parents.TryAdd(adjacent, node)) {
+					queue.Enqueue(adjacent);
+				}
+			}
+		}
+
+		return null;
+	}
 }
