@@ -1,3 +1,5 @@
+using AdventOfCode.Pathfinding;
+
 namespace AdventOfCode.Year2016.Day11;
 
 public class Problem
@@ -124,7 +126,6 @@ public class Problem
 		{
 			// A floor is unsafe if some kind with chip == floor and gen != floor has
 			// a nonzero count, and some kind with gen == floor also has a nonzero count.
-			// TODO: we could memoize this
 
 			Span<int> generatorCounts     = stackalloc int[_floorCount];
 			Span<int> unpoweredChipCounts = stackalloc int[_floorCount];
@@ -206,136 +207,22 @@ public class Problem
 			.Range(0, part2State.ElementCount)
 			.Aggregate(part2State.MoveElevator(_floorCount - 1), (cur, idx) => cur.MoveChip(idx, _floorCount - 1).MoveGenerator(idx, _floorCount - 1));
 
-		//var moves1 = AStar.FindPath(part1State, s => s.Bits == goal1.Bits, FindMoves, _ => 1.0f);
-		//var moves2 = AStar.FindPath(part2State, s => s.Bits == goal2.Bits, FindMoves, _ => 1.0f);
-
 		var goal1Counts = CountState.FromState(goal1);
 		var goal2Counts = CountState.FromState(goal2);
-		var moves1 = AStar.FindPath(CountState.FromState(part1State), s => s.Bits == goal1Counts.Bits, FindMoves, _ => 1.0f);
-		var moves2 = AStar.FindPath(CountState.FromState(part2State), s => s.Bits == goal2Counts.Bits, FindMoves, _ => 1.0f);
+		var moves1 = Bfs.CountSteps(CountState.FromState(part1State), s => s.Bits == goal1Counts.Bits, FindMoves);
+		var moves2 = Bfs.CountSteps(CountState.FromState(part2State), s => s.Bits == goal2Counts.Bits, FindMoves);
 
-		return ((moves1?.Count ?? 0) - 1, (moves2?.Count ?? 0) - 1);
+		return (moves1 ?? -1, moves2 ?? -1);
 	}
 
-	private static IEnumerable<(State Node, float Weight)> FindMoves(State state)
-	{
-		// the rule is that a chip is protected when connected to its RTG (i.e. when it's
-		// on the same floor as its RTG); thus, an unpowered chip can never be on a floor
-		// with an RTG that is not the same element
-
-		// the elevator can move two items, so each potential move can involve either one
-		// or two items (and the chips and RTGs are each one item)
-
-		// the elevator MUST move at least one item; it will not move when it is empty
-
-		var eCnt   = state.ElementCount;
-		var eFloor = state.ElevatorFloor;
-
-		// for each 2-combination of items that are currently on this floor, move them
-		// up (if we're not on the top floor) and down (if we're not on the bottom floor)
-
-		// first, chip-chip combinations
-		for (var i = 0; i < eCnt; i++) {
-			if (state.FloorForChip(i) != eFloor) {
-				continue;
-			}
-
-			for (var j = i; j < eCnt; j++) {
-				if (state.FloorForChip(j) != eFloor) {
-					continue;
-				}
-
-				if (eFloor > 0) {
-					// move them down
-					var destFloor = eFloor - 1;
-					var downState = state.MoveElevator(destFloor).MoveChip(i, destFloor).MoveChip(j, destFloor);
-					if (downState.IsSafe()) {
-						yield return (downState, 1.0f);
-					}
-				}
-
-				if (eFloor < _floorCount - 1) {
-					// move them up
-					var destFloor = eFloor + 1;
-					var nextState = state.MoveElevator(destFloor).MoveChip(i, destFloor).MoveChip(j, destFloor);
-					if (nextState.IsSafe()) {
-						yield return (nextState, 1.0f);
-					}
-				}
-			}
-		}
-
-		// next, rtg-rtg combinations
-		for (var i = 0; i < eCnt; i++) {
-			if (state.FloorForGenerator(i) != eFloor) {
-				continue;
-			}
-
-			for (var j = i; j < eCnt; j++) {
-				if (state.FloorForGenerator(j) != eFloor) {
-					continue;
-				}
-
-				if (eFloor > 0) {
-					// move them down
-					var destFloor = eFloor - 1;
-					var downState = state.MoveElevator(destFloor).MoveGenerator(i, destFloor).MoveGenerator(j, destFloor);
-					if (downState.IsSafe()) {
-						yield return (downState, 1.0f);
-					}
-				}
-
-				if (eFloor < _floorCount - 1) {
-					// move them up
-					var destFloor = eFloor + 1;
-					var nextState = state.MoveElevator(destFloor).MoveGenerator(i, destFloor).MoveGenerator(j, destFloor);
-					if (nextState.IsSafe()) {
-						yield return (nextState, 1.0f);
-					}
-				}
-			}
-		}
-
-		// finally, chip-rtg combinations
-		for (var i = 0; i < eCnt; i++) {
-			if (state.FloorForChip(i) != eFloor) {
-				continue;
-			}
-
-			for (var j = i; j < eCnt; j++) {
-				if (state.FloorForGenerator(j) != eFloor) {
-					continue;
-				}
-
-				if (eFloor > 0) {
-					// move them down
-					var destFloor = eFloor - 1;
-					var downState = state.MoveElevator(destFloor).MoveChip(i, destFloor).MoveGenerator(j, destFloor);
-					if (downState.IsSafe()) {
-						yield return (downState, 1.0f);
-					}
-				}
-
-				if (eFloor < _floorCount - 1) {
-					// move them up
-					var destFloor = eFloor + 1;
-					var nextState = state.MoveElevator(destFloor).MoveChip(i, destFloor).MoveGenerator(j, destFloor);
-					if (nextState.IsSafe()) {
-						yield return (nextState, 1.0f);
-					}
-				}
-			}
-		}
-	}
-
-	private static IEnumerable<(CountState Node, float Weight)> FindMoves(CountState state)
+	private static IEnumerable<CountState> FindMoves(CountState state)
 	{
 		var eFloor = state.ElevatorFloor;
 
 		if (eFloor > 0) {
 			foreach (var s in GenerateMoveCases(state, eFloor, eFloor - 1)) {
 				if (s.IsSafe()) {
-					yield return (s.MoveElevator(eFloor - 1), 1.0f);
+					yield return s.MoveElevator(eFloor - 1);
 				}
 			}
 		}
@@ -343,7 +230,7 @@ public class Problem
 		if (eFloor < _floorCount - 1) {
 			foreach (var s in GenerateMoveCases(state, eFloor, eFloor + 1)) {
 				if (s.IsSafe()) {
-					yield return (s.MoveElevator(eFloor + 1), 1.0f);
+					yield return s.MoveElevator(eFloor + 1);
 				}
 			}
 		}

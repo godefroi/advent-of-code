@@ -1,0 +1,30 @@
+namespace AdventOfCode.Pathfinding;
+
+public static class Bfs
+{
+	public static int? CountSteps<NodeType>(NodeType startNode, Func<NodeType, bool> isGoal, Func<NodeType, IEnumerable<NodeType>> findAdjacentNodes) where NodeType : notnull, IEquatable<NodeType>
+		=> CountSteps(startNode, isGoal, findAdjacentNodes, EqualityComparer<NodeType>.Default);
+
+	public static int? CountSteps<NodeType>(NodeType startNode, Func<NodeType, bool> isGoal, Func<NodeType, IEnumerable<NodeType>> findAdjacentNodes, IEqualityComparer<NodeType> equalityComparer) where NodeType : notnull
+	{
+		var queue   = new Queue<(NodeType Node, int Depth)>();
+		var visited = new HashSet<NodeType>(equalityComparer);
+
+		queue.Enqueue((startNode, 0));
+		visited.Add(startNode);
+
+		while (queue.TryDequeue(out var item)) {
+			if (isGoal(item.Node)) {
+				return item.Depth;
+			}
+
+			foreach (var adjacent in findAdjacentNodes(item.Node)) {
+				if (visited.Add(adjacent)) {
+					queue.Enqueue((adjacent, item.Depth + 1));
+				}
+			}
+		}
+
+		return null;
+	}
+}
