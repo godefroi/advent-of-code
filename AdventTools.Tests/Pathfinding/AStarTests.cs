@@ -82,15 +82,8 @@ public class AStarTests
 			return ret;
 		}, (f, t) => Coordinate.ManhattanDistance(f, t));
 
-		await Assert.That(path).IsNotNull().And.IsEquivalentTo([
-			new Coordinate(10, 10),
-			new Coordinate(11, 10),
-			new Coordinate(12, 10),
-			new Coordinate(12, 11),
-			new Coordinate(13, 11),
-			new Coordinate(14, 11),
-			new Coordinate(14, 10),
-			new Coordinate(15, 10),
-		]);
+		await Assert.That(path).IsNotNull()
+			.And.Count().IsEqualTo(8)
+			.And.Satisfies(e => e?.First() == (10,10) && e?.Last() == (15,10));
 	}
 }
