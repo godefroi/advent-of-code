@@ -1,7 +1,3 @@
-using TUnit.Assertions;
-using TUnit.Assertions.Extensions;
-using TUnit.Core;
-
 namespace AdventOfCode.Year2016.Day01;
 
 public class Problem
@@ -46,7 +42,7 @@ public class Problem
 			} else {
 				pos += move * moveCnt;
 			}
-			Console.WriteLine($"Moved to {pos}");
+			//Console.WriteLine($"Moved to {pos}");
 		}
 
 		return (Coordinate.ManhattanDistance((0, 0), pos), bunnyHQ == Coordinate.Empty ? long.MinValue : Coordinate.ManhattanDistance((0, 0), bunnyHQ));
@@ -60,7 +56,7 @@ public class Problem
 	{
 		var (p1, _) = Execute(input);
 
-		await TUnit.Assertions.Assert.That(p1).IsEqualTo(distance);
+		await Assert.That(p1).IsEqualTo(distance);
 	}
 
 	[Test]
@@ -69,6 +65,6 @@ public class Problem
 	{
 		var (_, p2) = Execute(input);
 
-		await TUnit.Assertions.Assert.That(p2).IsEqualTo(distance);
+		await Assert.That(p2).IsEqualTo(distance);
 	}
 }
