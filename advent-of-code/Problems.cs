@@ -16,6 +16,7 @@ public static class Problems
 		{ 2023, Year2023.Problems.All },
 		{ 2024, Year2024.Problems.All },
 		{ 2025, Year2025.Problems.All },
+		{ 2026, Year2026.Problems.All },
 	};
 
 	private readonly static Lazy<IReadOnlyDictionary<int, ProblemMetadata>> _currentYearProblems = new(() => _problems.OrderByDescending(p => p.Key).First(p => p.Value.Count > 0).Value);
