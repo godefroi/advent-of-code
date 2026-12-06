@@ -316,7 +316,8 @@ public static class Tools
 	/// <param name="length">The number of elements to place in each permutations</param>
 	/// <param name="action">The action to perform using the generated permutation</param>
 	/// <remarks>
-	/// This method implements Bratley's permutations algorithm, or at least, ChatGPT's interpretation of it.
+	/// Enumerates all n^<paramref name="length"/> tuples (the Cartesian power of <paramref name="elements"/>) in
+	/// lexicographic order by counting in base n, where n is the number of elements.
 	/// </remarks>
 	public static void GeneratePermutations<T>(ReadOnlySpan<T> elements, int length, Action<ReadOnlySpan<T>> action)
 	{
