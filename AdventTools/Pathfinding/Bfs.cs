@@ -28,6 +28,9 @@ public static class Bfs
 		return null;
 	}
 
+	public static Stack<NodeType>? FindPath<NodeType>(NodeType startNode, Func<NodeType, bool> isGoal, Func<NodeType, IEnumerable<NodeType>> findAdjacentNodes) where NodeType : notnull, IEquatable<NodeType>
+		=> FindPath(startNode, isGoal, findAdjacentNodes, EqualityComparer<NodeType>.Default);
+
 	public static Stack<NodeType>? FindPath<NodeType>(NodeType startNode, Func<NodeType, bool> isGoal, Func<NodeType, IEnumerable<NodeType>> findAdjacentNodes, IEqualityComparer<NodeType> equalityComparer) where NodeType : notnull
 	{
 		var queue   = new Queue<NodeType>();
@@ -54,5 +57,33 @@ public static class Bfs
 		}
 
 		return null;
+	}
+
+	public static ISet<NodeType> FindReachable<NodeType>(NodeType startNode, int maxDepth, Func<NodeType, IEnumerable<NodeType>> findAdjacentNodes) where NodeType : notnull, IEquatable<NodeType>
+		=> FindReachable(startNode, maxDepth, findAdjacentNodes, EqualityComparer<NodeType>.Default);
+
+	public static ISet<NodeType> FindReachable<NodeType>(NodeType startNode, int maxDepth, Func<NodeType, IEnumerable<NodeType>> findAdjacentNodes, IEqualityComparer<NodeType> equalityComparer) where NodeType: notnull
+	{
+		var queue   = new Queue<(NodeType Node, int Depth)>();
+		var visited = new HashSet<NodeType>(equalityComparer);
+
+		queue.Enqueue((startNode, 0));
+		visited.Add(startNode);
+
+		while (queue.TryDequeue(out var item)) {
+			if (item.Depth >= maxDepth) {
+				// break here only works because BFS dequeues in non-decreasing depth order; if it didn't
+				// we would have to use continue instead
+				break;
+			}
+
+			foreach (var adjacent in findAdjacentNodes(item.Node)) {
+				if (visited.Add(adjacent)) {
+					queue.Enqueue((adjacent, item.Depth + 1));
+				}
+			}
+		}
+
+		return visited;
 	}
 }
