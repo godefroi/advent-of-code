@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using AdventOfCode.Pathfinding;
 
 namespace AdventOfCode.Year2023.Day25;
 

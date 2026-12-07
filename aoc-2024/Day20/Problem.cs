@@ -1,3 +1,5 @@
+using AdventOfCode.Pathfinding;
+
 namespace AdventOfCode.Year2024.Day20;
 
 public class Problem

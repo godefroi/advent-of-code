@@ -1,3 +1,5 @@
+using AdventOfCode.Pathfinding;
+
 namespace AdventOfCode.Year2023.Day17;
 
 // https://www.reddit.com/r/adventofcode/comments/18l9mrh

@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 
-namespace AdventOfCode;
+namespace AdventOfCode.Pathfinding;
 
 public static class AStar
 {

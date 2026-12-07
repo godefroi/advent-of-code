@@ -1,4 +1,4 @@
-using static AdventOfCode.Dijkstra;
+using static AdventOfCode.Pathfinding.Dijkstra;
 
 namespace AdventOfCode;
 

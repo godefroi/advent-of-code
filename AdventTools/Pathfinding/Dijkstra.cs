@@ -1,4 +1,4 @@
-namespace AdventOfCode;
+namespace AdventOfCode.Pathfinding;
 
 public class Dijkstra
 {
@@ -7,7 +7,6 @@ public class Dijkstra
 		var dist     = new ScoreSet<N>();
 		var queue    = new PriorityQueue<N, float>();
 		var queueSet = new HashSet<N>();
-		var cameFrom = new Dictionary<N, N>();
 
 		dist[start] = 0;
 
@@ -26,8 +25,7 @@ public class Dijkstra
 				}
 
 				if (alt < dist[neighbor]) {
-					dist[neighbor]     = alt;
-					cameFrom[neighbor] = current;
+					dist[neighbor] = alt;
 
 					if (!queueSet.Contains(neighbor)) {
 						queue.Enqueue(neighbor, alt);

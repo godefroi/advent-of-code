@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace AdventOfCode;
+namespace AdventOfCode.Pathfinding;
 
 	internal class ScoreSet<N> : IDictionary<N, float> where N : notnull
 	{

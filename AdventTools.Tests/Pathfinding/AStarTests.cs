@@ -1,4 +1,4 @@
-﻿using static AdventOfCode.AStar;
+﻿using static AdventOfCode.Pathfinding.AStar;
 
 namespace AdventOfCode;
 

@@ -1,4 +1,6 @@
-﻿namespace AdventOfCode.Year2022.Day24;
+﻿using AdventOfCode.Pathfinding;
+
+namespace AdventOfCode.Year2022.Day24;
 
 public class Problem
 {

@@ -1,3 +1,4 @@
+using AdventOfCode.Pathfinding;
 using Microsoft.CodeAnalysis;
 
 namespace AdventOfCode.Year2024.Day16;

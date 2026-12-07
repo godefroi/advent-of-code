@@ -1,5 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using System.Text;
+using AdventOfCode.Pathfinding;
 
 namespace AdventOfCode.Year2019.Day15;
 
