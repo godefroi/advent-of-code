@@ -1,5 +1,6 @@
 using System.CommandLine;
 using System.Diagnostics;
+using AdventOfCode.Year2016.Day01;
 
 namespace AdventOfCode.Commands;
 
@@ -52,13 +53,14 @@ public static class Scaffold
 
 		var projectPath     = Path.Combine(slnRoot, $"aoc-{year}");
 		var wiringSucceeded = await ScaffoldProject(slnRoot, projectPath, year, cancellationToken);
-		var createdProblem  = await ScaffoldProblem(projectPath, year, day, cancellationToken);
+		var problemPath     = await ScaffoldProblem(projectPath, year, day, cancellationToken);
 
 		if (!wiringSucceeded) {
 			return 2;
-		} else if (!createdProblem) {
+		} else if (string.IsNullOrWhiteSpace(problemPath)) {
 			return 3;
 		} else {
+			await ProblemInput.DownloadInput(year, day, Path.Combine(problemPath, "input.txt"));
 			return 0;
 		}
 	}
@@ -110,7 +112,7 @@ public static class Scaffold
 		return true;
 	}
 
-	private static async Task<bool> ScaffoldProblem(string projectPath, int year, int day, CancellationToken cancellationToken = default)
+	private static async Task<string?> ScaffoldProblem(string projectPath, int year, int day, CancellationToken cancellationToken = default)
 	{
 		var dayPath     = Path.Combine(projectPath, $"Day{day:00}");
 		var problemFile = Path.Combine(dayPath, "Problem.cs");
@@ -119,7 +121,7 @@ public static class Scaffold
 
 		if (File.Exists(problemFile)) {
 			Console.Error.WriteLine($"The problem file {problemFile} already exists.");
-			return false;
+			return null;
 		}
 
 		await File.WriteAllTextAsync(problemFile, $$"""
@@ -135,7 +137,7 @@ public static class Scaffold
 
 			""", cancellationToken);
 
-		return true;
+		return dayPath;
 	}
 
 	private static async Task<bool> RunDotnet(string args, string cwd, CancellationToken ct)

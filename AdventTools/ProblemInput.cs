@@ -33,7 +33,7 @@ public class ProblemInput(ProblemMetadata problem)
 		// problems written for char[] will be correct.
 	}
 
-	private static async Task DownloadInput(ProblemMetadata problem, string fileName)
+	public static async Task DownloadInput(int year, int day, string fileName)
 	{
 		var session = Environment.GetEnvironmentVariable("AOC_SESSION");
 
@@ -50,6 +50,9 @@ public class ProblemInput(ProblemMetadata problem)
 		using var handler = new HttpClientHandler() { CookieContainer = cc };
 		using var hc      = new HttpClient(handler);
 
-		File.WriteAllText(fileName, (await hc.GetStringAsync($"https://adventofcode.com/{problem.Year}/day/{problem.Day}/input")).TrimEnd('\n'));
+		File.WriteAllText(fileName, (await hc.GetStringAsync($"https://adventofcode.com/{year}/day/{day}/input")).TrimEnd('\n'));
 	}
+
+	private static Task DownloadInput(ProblemMetadata problem, string fileName)
+		=> DownloadInput(problem.Year, problem.Day, fileName);
 }
