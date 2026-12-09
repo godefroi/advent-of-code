@@ -59,7 +59,7 @@ public class Problem
 		// length after s steps is the triangle number n plus the seed length
 		while (targetPos >= seed.Length) {
 			// figure out which step would've generated the character at targetPos
-			var step = FindStepBinarySearch(targetPos, seed.Length);
+			var step = FindStepAlgebraic(targetPos, seed.Length);
 
 			var lastStepLength = Triangle(step - 1);
 			var positionInStep = targetPos - (lastStepLength + seed.Length);
@@ -109,6 +109,19 @@ public class Problem
 		return high;
 	}
 
+	private static int FindStepAlgebraic(long targetPos, int seedLength)
+	{
+		// if the target position is in the seed, it's step 0
+		if (targetPos < seedLength) {
+			return 0;
+		}
+
+		// adjust the target position to be relative to the generated data
+		targetPos -= seedLength;
+
+		return (int)Math.Floor((Math.Sqrt((8 * targetPos) + 1) - 1) / 2) + 1;
+	}
+
 	[Test]
 	[Arguments(0, 5, 0)]
 	[Arguments(4, 5, 0)]
@@ -116,6 +129,16 @@ public class Problem
 	[Arguments(6, 5, 2)]
 	[Arguments(7, 5, 2)]
 	[Arguments(8, 5, 3)]
-	public async Task FindStepWorks(long targetPos, int seedLength, int step)
+	public async Task FindStepBinarySearchWorks(long targetPos, int seedLength, int step)
 		=> await Assert.That(FindStepBinarySearch(targetPos, seedLength)).IsEqualTo(step);
+
+	[Test]
+	[Arguments(0, 5, 0)]
+	[Arguments(4, 5, 0)]
+	[Arguments(5, 5, 1)]
+	[Arguments(6, 5, 2)]
+	[Arguments(7, 5, 2)]
+	[Arguments(8, 5, 3)]
+	public async Task FindStepAlgebraicWorks(long targetPos, int seedLength, int step)
+		=> await Assert.That(FindStepAlgebraic(targetPos, seedLength)).IsEqualTo(step);
 }
