@@ -6,8 +6,8 @@
 			"type": "coreclr",
 			"request": "launch",
 			"preLaunchTask": "dotnet: build",
-			"program": "${workspaceFolder}/advent-of-code/bin/Debug/net9.0/advent-of-code.dll",
-			"args": ["--inputFile", "inputSample.txt"]
+			"program": "${workspaceFolder}/advent-of-code/bin/Debug/net10.0/advent-of-code.dll",
+			"args": ["--inputFile", "inputSampleLarger.txt", "--year", "2026", "--day", "9"]
 		}
 	]
 }
