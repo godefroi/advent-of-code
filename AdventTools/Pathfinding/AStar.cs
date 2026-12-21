@@ -111,6 +111,58 @@ public static class AStar
 		return null;
 	}
 
+	public static Stack<TNode>? FindPath<TGraph, TNode>(TGraph graph, TNode start, Span<(TNode Node, float Weight)> adjacentBuffer) where TGraph : IWeightedGraph<TNode>, allows ref struct where TNode : notnull, IEquatable<TNode>
+	{
+		var openSet  = new PriorityQueue<TNode, float>();
+		var cameFrom = new Dictionary<TNode, TNode>();
+		var gScore   = new ScoreSet<TNode>();
+		var fScore   = new ScoreSet<TNode>();
+
+		gScore[start] = 0;
+		fScore[start] = graph.Heuristic(start);
+
+		openSet.Enqueue(start, fScore[start]);
+
+		while (openSet.TryDequeue(out var current, out var priority)) {
+			if (graph.IsGoal(current)) {
+				// we're done... reconstruct the path and get out
+				// return reconstruct_path(cameFrom, current)
+				var path = new Stack<TNode>();
+
+				path.Push(current);
+
+				while (cameFrom.TryGetValue(current, out current)) {
+					path.Push(current);
+				}
+
+				return path;
+			}
+
+			// a better copy of this node was enqueued after this one; it's already been expanded
+			if (priority > fScore[current]) {
+					continue;
+			}
+
+			var adjCnt = graph.FindAdjacent(current, adjacentBuffer);
+
+			for (var i = 0; i < adjCnt; i++) {
+				var (neighbor, weight) = adjacentBuffer[i];
+				var tentativeGScore = gScore[current] + weight;
+
+				if (tentativeGScore < gScore[neighbor]) {
+					cameFrom[neighbor] = current;
+					gScore[neighbor] = tentativeGScore;
+					fScore[neighbor] = tentativeGScore + graph.Heuristic(neighbor);
+
+					openSet.Enqueue(neighbor, fScore[neighbor]);
+				}
+			}
+		}
+
+		// open set is empty but goal was never reached; pathfinding failed
+		return null;
+	}
+
 	private static Stack<N> ReconstructPath<N>(N? current, Dictionary<N, N> cameFrom) where N : notnull
 	{
 		ArgumentNullException.ThrowIfNull(current);

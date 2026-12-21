@@ -27,6 +27,7 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 		SingleString,
 		StringArray,
 		CharArray,
+		CharSpan,
 	}
 
 	private record struct LocationModel(string Path, TextSpan NodeSpan, LinePositionSpan LineSpan)
@@ -132,11 +133,16 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 			if (symbol.Parameters[0].RefKind != RefKind.None) {
 				diagnostics.Add(new(nodeLocation, _wrongParameterType, EquatableArray<string>.Empty));
 			} else {
+				var spanType = context.SemanticModel.Compilation.GetTypeByMetadataName("System.Span`1");
+
 				// check the input type
 				input = symbol.Parameters[0].Type switch {
 					{ SpecialType: SpecialType.System_String } => InputType.SingleString,
 					IArrayTypeSymbol { ElementType.SpecialType: SpecialType.System_String } => InputType.StringArray,
 					IArrayTypeSymbol { ElementType.SpecialType: SpecialType.System_Char } => InputType.CharArray,
+					INamedTypeSymbol { IsGenericType: true } named
+						when SymbolEqualityComparer.Default.Equals(named.ConstructedFrom, spanType)
+						&& named.TypeArguments[0].SpecialType == SpecialType.System_Char => InputType.CharSpan,
 					_ => InputType.Invalid,
 				};
 
@@ -246,6 +252,7 @@ public class ProblemSourceGenerator : IIncrementalGenerator
 				InputType.SingleString => $"static input => {m.ContainingType}.Execute(input.String)",
 				InputType.StringArray => $"static input => {m.ContainingType}.Execute(input.Strings)",
 				InputType.CharArray => $"static input => {m.ContainingType}.Execute(input.Chars)",
+				InputType.CharSpan => $"static input => {m.ContainingType}.Execute(input.Chars)",
 				_ => throw new Exception("Unreachable input type"),
 			};
 

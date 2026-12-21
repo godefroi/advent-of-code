@@ -26,4 +26,28 @@ public static class SpanTools
 
 		return true;
 	}
+
+	public static int FindAll<T>(this ReadOnlySpan<T> span, T item, Span<int> indices)
+	{
+		var pos = 0;
+		var cnt = 0;
+
+		while (true) {
+			var nextIdx = span[pos..].IndexOf(item);
+
+			if (nextIdx == -1) {
+				break;
+			}
+
+			indices[cnt++] = pos + nextIdx;
+
+			if (cnt >= indices.Length) {
+				break;
+			}
+
+			pos += nextIdx + 1;
+		}
+
+		return cnt;
+	}
 }

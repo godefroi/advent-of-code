@@ -7,7 +7,7 @@
 			"request": "launch",
 			"preLaunchTask": "dotnet: build",
 			"program": "${workspaceFolder}/advent-of-code/bin/Debug/net10.0/advent-of-code.dll",
-			"args": ["--inputFile", "inputSampleLarger.txt", "--year", "2026", "--day", "9"]
+			"args": ["--year", "2026", "--day", "10"]
 		}
 	]
 }
